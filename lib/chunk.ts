@@ -8,8 +8,9 @@ const OVERLAP_CHARS = 250
 const MIN_CHARS = 100
 
 /**
- * Split extracted text into chunks, keeping the page number and the most
- * recent heading above each chunk so every answer can cite where it came from.
+ * Split extracted text into chunks, keeping the page number and the heading
+ * the chunk's text actually sits under, so every answer can cite where it
+ * came from and the citation matches the content.
  *
  * Works line by line rather than paragraph by paragraph: extracted PDF text
  * usually has single line breaks and no blank lines, so paragraph splitting
@@ -26,17 +27,24 @@ export function chunkPages(pages: ExtractedPage[]): Chunk[] {
       .filter((l) => l.length > 0 && !noise.has(l))
 
     let buffer = ''
-    let heading: string | null = null
-    let headingAtFlush: string | null = null
+    let heading: string | null = null // last heading seen anywhere so far
+    let headingBefore: string | null = null // heading in force when this chunk began
 
     const flush = () => {
       const content = buffer.trim()
       if (content.length >= MIN_CHARS) {
-        chunks.push({ page: page.page, section: headingAtFlush ?? heading, content })
+        chunks.push({
+          page: page.page,
+          // Prefer a heading inside this chunk's own text. Only fall back to
+          // the carried heading when the chunk contains none of its own,
+          // otherwise the label describes the wrong part of the document.
+          section: lastHeadingIn(content) ?? headingBefore,
+          content,
+        })
       }
       buffer =
         content.length > OVERLAP_CHARS ? content.slice(-OVERLAP_CHARS) + '\n' : ''
-      headingAtFlush = heading
+      headingBefore = heading
     }
 
     for (const line of lines) {
@@ -45,7 +53,6 @@ export function chunkPages(pages: ExtractedPage[]): Chunk[] {
         // Start a new chunk at a major heading rather than straddling it.
         if (buffer.trim().length >= MIN_CHARS && isMajorHeading(line)) flush()
         heading = found
-        if (!headingAtFlush) headingAtFlush = found
       }
 
       if (buffer.length + line.length + 1 > TARGET_CHARS) flush()
@@ -58,6 +65,16 @@ export function chunkPages(pages: ExtractedPage[]): Chunk[] {
   return chunks.flatMap((c) =>
     c.content.length <= TARGET_CHARS * 1.5 ? [c] : hardSplit(c)
   )
+}
+
+/** The most specific heading a chunk contains: the last one in its own text. */
+function lastHeadingIn(content: string): string | null {
+  const lines = content.split('\n')
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const found = detectHeading(lines[i].trim())
+    if (found) return found
+  }
+  return null
 }
 
 /**
@@ -108,10 +125,11 @@ function hardSplit(chunk: Chunk): Chunk[] {
   const out: Chunk[] = []
   let i = 0
   while (i < chunk.content.length) {
+    const slice = chunk.content.slice(i, i + TARGET_CHARS)
     out.push({
       page: chunk.page,
-      section: chunk.section,
-      content: chunk.content.slice(i, i + TARGET_CHARS),
+      section: lastHeadingIn(slice) ?? chunk.section,
+      content: slice,
     })
     i += TARGET_CHARS - OVERLAP_CHARS
   }

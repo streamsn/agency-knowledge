@@ -4,9 +4,11 @@ import OpenAI from 'openai'
 // Changing this means changing the column and re-uploading every document.
 export const EMBEDDING_MODEL = 'text-embedding-3-small'
 
-// Cheap and accurate enough for grounded question answering.
-// If this ever errors with "model not found", swap it for a current model name.
-export const ANSWER_MODEL = 'gpt-4o-mini'
+// The model that writes answers. Cross-checking two excerpts against each
+// other is the hard part of this job, and the cheapest models are weak at it.
+// Override without touching code by setting ANSWER_MODEL in .env.local —
+// useful for comparing accuracy against cost, or if a model name is retired.
+export const ANSWER_MODEL = process.env.ANSWER_MODEL || 'gpt-4o'
 
 let client: OpenAI | null = null
 

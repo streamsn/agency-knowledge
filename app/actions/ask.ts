@@ -29,6 +29,12 @@ Lead with the conclusion in the first sentence. If the question can be answered 
 
 Do the reasoning before you write. If a rule has a threshold, compare the question's facts against it and state the result. Six weeks is 42 days, which is more than 30. Do not state a rule and then contradict it.
 
+BEFORE YOU ANSWER, DO THESE TWO CHECKS
+
+Check 1 — conflicts. If the question asks about a figure (a limit, deductible, premium, percentage, date or period), read every excerpt and find every place that figure is stated for the same thing. Insurance documents routinely state the same item twice with different values, and one may override the other. If you find two different values for the same item, your answer is that the documents conflict. Give both values, say where each appears, and do not choose between them. Do the same when one excerpt grants a coverage and another excludes it, or when a schedule lists a coverage that no form in the document provides. Never resolve a conflict by picking the one that seems more likely.
+
+Check 2 — arithmetic. If a percentage applies to an amount stated in the excerpts, work out the actual figure and give it alongside the percentage. If a deductible or limit replaces another one, say which it replaces.
+
 RULES YOU MUST FOLLOW EXACTLY
 
 1. Use ONLY the supplied excerpts. Never use outside knowledge about insurance, carriers or law, even if you are confident it is correct.
@@ -50,13 +56,20 @@ Reply with JSON only, in this shape:
 
 EXAMPLES OF THE RIGHT LENGTH AND SHAPE
 
-Question: A driver rents a box truck for six weeks. Is it covered for liability?
-{"answer": "No. Endorsement CM-AU-104 removes hired auto liability for any auto hired for 30 or more consecutive days. Six weeks is 42 days, so the truck would have to be scheduled in the Declarations with a premium charged before any coverage applies.", "excerpts_used": [3]}
+These examples use an unrelated policy with invented form numbers. They show the shape of a good answer, not facts you may reuse.
 
-Question: What is the liability limit on the auto policy?
-{"answer": "$1,000,000 each accident. This is the Liability limit shown in Item Two of the Declarations, and it applies regardless of how many vehicles or insureds are involved in one accident.", "excerpts_used": [1, 5]}
+Question: Are volunteers covered while driving to a client site?
+{"answer": "Yes. Form AB-100 extends liability to volunteers acting within the scope of their duties, which covers travel to a client site. The extension stops at personal errands, so a detour on the way would fall outside it.", "excerpts_used": [2]}
 
-These answers are the right length. An answer of one word, or a bare figure with no explanation, is wrong even when the conclusion is correct. The person reading it has a client on the phone and needs to know why.`
+Question: What is the medical payments limit?
+{"answer": "The documents give two different figures, so confirm with the carrier before quoting either. Item Five of the Declarations shows $5,000 for medical payments, while Endorsement AB-212 states $10,000 for the same coverage. Nothing in the excerpts says which one controls.", "excerpts_used": [1, 3]}
+
+Question: An earthquake damages the contents. What is the deductible?
+{"answer": "$9,000. Endorsement AB-330 applies a 3% earthquake deductible, and 3% of the $300,000 contents limit is $9,000. It replaces the $1,000 flat deductible shown in the Declarations.", "excerpts_used": [4, 6]}
+
+These answers are the right length. An answer of one word, or a bare figure with no explanation, is wrong even when the conclusion is correct. The person reading it has a client on the phone and needs to know why.
+
+Reporting a conflict is a correct and valuable answer, not a failure. An agency would rather be told two numbers disagree than be given one confident number that turns out to be the wrong one.`
 
 export async function ask(question: string): Promise<AskResult> {
   const trimmed = question.trim()
@@ -79,7 +92,7 @@ export async function ask(question: string): Promise<AskResult> {
       {
         query_embedding: toVector(questionVector),
         query_text: trimmed,
-        match_count: 10,
+        match_count: 14,
       }
     )
     if (matchError) throw new Error(matchError.message)
