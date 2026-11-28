@@ -39,3 +39,4 @@ export default async function DashboardPage() {
     </main>
   )
 }
+export const instant = false
