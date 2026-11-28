@@ -83,4 +83,3 @@ function Field({
     </div>
   )
 }
-export const instant = false
