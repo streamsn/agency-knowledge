@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import { ask, type Source } from '@/app/actions/ask'
 
 type Turn = {
@@ -11,22 +11,20 @@ type Turn = {
   error?: string
 }
 
-export function Chat() {
+const SUGGESTIONS = [
+  'What is the liability limit?',
+  'What deductible applies?',
+  'Is this covered?',
+]
+
+export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
   const [turns, setTurns] = useState<Turn[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
+  const started = useRef(false)
 
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [turns, busy])
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    const question = input.trim()
-    if (!question || busy) return
-
-    setInput('')
+  const run = useCallback(async (question: string) => {
     setBusy(true)
     setTurns((t) => [
       ...t,
@@ -48,21 +46,52 @@ export function Chat() {
       return next
     })
     setBusy(false)
+  }, [])
+
+  // A question handed over from the dashboard is asked on arrival.
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    const q = initialQuestion.trim()
+    if (q) void run(q)
+  }, [initialQuestion, run])
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [turns, busy])
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const question = input.trim()
+    if (!question || busy) return
+    setInput('')
+    void run(question)
   }
 
   return (
-    <div className="flex min-h-[60vh] flex-col">
-      <div className="flex-1 space-y-8">
+    <div className="flex min-h-[55vh] flex-col">
+      <div className="flex-1 space-y-9">
         {turns.length === 0 && (
-          <div className="rounded-lg border border-neutral-200 bg-white px-5 py-6">
+          <div className="rounded-xl border border-neutral-200 bg-white px-6 py-7">
             <p className="text-sm text-neutral-900">
               Ask anything about your agency&rsquo;s uploaded documents.
             </p>
-            <p className="mt-2 text-sm text-neutral-500">
-              Answers come only from those documents, and every answer shows its
-              source. If something isn&rsquo;t in them, it will say so rather
+            <p className="mt-2 text-sm leading-relaxed text-neutral-500">
+              Every answer shows the document and page it came from. If
+              something isn&rsquo;t in your documents, it will say so rather
               than guess.
             </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s}
+                  onClick={() => setInput(s)}
+                  className="rounded-full border border-neutral-200 px-3 py-1 text-xs text-neutral-600 transition-colors hover:border-neutral-400 hover:text-neutral-900"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -73,30 +102,32 @@ export function Chat() {
             </p>
 
             {turn.answer === null && !turn.error && (
-              <p className="mt-3 text-sm text-neutral-400">Looking...</p>
+              <p className="mt-3 animate-pulse text-sm text-neutral-400">
+                Reading your documents&hellip;
+              </p>
             )}
 
             {turn.error && (
-              <div className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {turn.error}
               </div>
             )}
 
             {turn.answer && (
               <div className="mt-3">
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-neutral-800">
+                <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-neutral-800">
                   {turn.answer}
                 </p>
 
                 {turn.sources.length > 0 && (
-                  <div className="mt-4 space-y-2">
+                  <div className="mt-4 space-y-1.5">
                     <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">
                       Sources
                     </p>
                     {turn.sources.map((s, j) => (
                       <details
                         key={j}
-                        className="rounded-md border border-neutral-200 bg-white px-3 py-2"
+                        className="rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5"
                       >
                         <summary className="cursor-pointer text-xs text-neutral-700">
                           {s.document}
@@ -118,19 +149,22 @@ export function Chat() {
         <div ref={endRef} />
       </div>
 
-      <form onSubmit={submit} className="sticky bottom-0 mt-8 bg-neutral-50 py-4">
+      <form
+        onSubmit={submit}
+        className="sticky bottom-0 mt-8 bg-neutral-50 py-4"
+      >
         <div className="flex gap-2">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="What is the liability limit on the auto policy?"
+            placeholder="Ask about a policy, a carrier rule or a procedure"
             disabled={busy}
-            className="flex-1 rounded-md border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 outline-none focus:border-neutral-900 disabled:opacity-60"
+            className="flex-1 rounded-lg border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900 disabled:opacity-60"
           />
           <button
             type="submit"
             disabled={busy || !input.trim()}
-            className="rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-40"
+            className="rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:opacity-40 disabled:shadow-none"
           >
             Ask
           </button>

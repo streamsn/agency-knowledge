@@ -1,0 +1,85 @@
+/*
+ * From Uiverse.io by uiverse-astronaut
+ *
+ * Adapted as a scoped CSS module. The original pulled in Inter from Google
+ * Fonts; this inherits the app's own font instead.
+ */
+
+.seg {
+  --c-ink: #0b0c0e;
+  --c-char: #1c1e21;
+  --c-hairline: #23262a;
+  --c-bone: #f4f1ea;
+  --c-fog: #9aa0a6;
+  --c-lichen: #a7e0c2;
+  --t-base: 0.18s ease;
+
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 4px;
+  background-color: var(--c-char);
+  border-radius: 9999px;
+  border: 1px solid var(--c-hairline);
+  font-family: inherit;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 22px;
+  background: transparent;
+  border: 0;
+  border-radius: 9999px;
+  color: var(--c-fog);
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--t-base),
+    color var(--t-base),
+    box-shadow var(--t-base);
+}
+
+.tab:hover {
+  color: var(--c-bone);
+}
+
+.isActive {
+  background-color: var(--c-bone);
+  color: var(--c-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px -16px rgba(0, 0, 0, 0.65),
+    0 2px 6px -2px rgba(0, 0, 0, 0.45);
+}
+
+.isActive .chip {
+  background-color: rgba(11, 12, 14, 0.08);
+  color: var(--c-ink);
+  border-color: transparent;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  background-color: rgba(167, 224, 194, 0.14);
+  color: var(--c-lichen);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.tab:focus-visible {
+  outline: 1px solid var(--c-lichen);
+  outline-offset: 2px;
+}

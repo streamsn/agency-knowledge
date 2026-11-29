@@ -1,19 +1,24 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { Nav } from '@/components/nav'
 import { Chat } from './chat'
 
 export const instant = false
 
-export default async function AskPage() {
-  // This page is per-user and must never be prerendered.
+export default async function AskPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>
+}) {
   await connection()
 
+  const params = await searchParams
   const supabase = await createClient()
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('agencies(name)')
+    .select('full_name, agencies(name)')
     .single()
 
   const { count } = await supabase
@@ -27,43 +32,38 @@ export default async function AskPage() {
 
   return (
     <main className="min-h-screen bg-neutral-50">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-          <span className="text-sm font-semibold text-neutral-900">
-            {agencyName}
-          </span>
-          <div className="flex items-center gap-5">
+      <Nav
+        agencyName={agencyName}
+        userName={profile?.full_name}
+        current="/ask"
+      />
+
+      <div className="mx-auto max-w-3xl px-6 py-12">
+        <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">
+          Ask
+        </h1>
+        <p className="mt-1.5 mb-7 text-sm text-neutral-500">
+          Answers come only from your uploaded documents, with sources shown.
+        </p>
+
+        {count === 0 ? (
+          <div className="rounded-xl border border-neutral-200 bg-white px-6 py-12 text-center">
+            <h2 className="text-base font-semibold text-neutral-900">
+              Nothing to ask about yet
+            </h2>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-neutral-500">
+              Add a policy, a carrier guideline or a written procedure, and
+              questions about it will be answerable here within seconds.
+            </p>
             <Link
               href="/documents"
-              className="text-sm text-neutral-500 hover:text-neutral-900"
+              className="mt-5 inline-block rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-neutral-800"
             >
-              Documents
+              Upload documents
             </Link>
-            <Link
-              href="/dashboard"
-              className="text-sm text-neutral-500 hover:text-neutral-900"
-            >
-              Dashboard
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        {count === 0 ? (
-          <div className="rounded-lg border border-neutral-200 bg-white px-5 py-6">
-            <p className="text-sm font-medium text-neutral-900">
-              No documents yet.
-            </p>
-            <p className="mt-1 text-sm text-neutral-500">
-              <Link href="/documents" className="underline underline-offset-4">
-                Upload some documents
-              </Link>{' '}
-              before asking questions.
-            </p>
           </div>
         ) : (
-          <Chat />
+          <Chat initialQuestion={params.q ?? ''} />
         )}
       </div>
     </main>

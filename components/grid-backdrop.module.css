@@ -1,0 +1,54 @@
+/*
+ * From Uiverse.io by kennyotsu-monochromia - https://uiverse.io/kennyotsu-monochromia/spotty-cheetah-65
+ * MIT License, Copyright (c) adamgiebl, adamgiebl (Adam Giebl), kennyotsu-monochromia (kennyotsu monochromia)
+ *
+ * Adapted as a scoped CSS module and faded out at the edges so it sits behind
+ * page content instead of covering it.
+ */
+
+.grid {
+  --color: #e1e1e1;
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-color: #f3f3f3;
+  background-image: linear-gradient(
+      0deg,
+      transparent 24%,
+      var(--color) 25%,
+      var(--color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--color) 75%,
+      var(--color) 76%,
+      transparent 77%,
+      transparent
+    ),
+    linear-gradient(
+      90deg,
+      transparent 24%,
+      var(--color) 25%,
+      var(--color) 26%,
+      transparent 27%,
+      transparent 74%,
+      var(--color) 75%,
+      var(--color) 76%,
+      transparent 77%,
+      transparent
+    );
+  background-size: 55px 55px;
+
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    #000 40%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    #000 40%,
+    transparent 100%
+  );
+}
