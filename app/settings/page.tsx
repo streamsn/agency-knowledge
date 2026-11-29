@@ -6,6 +6,8 @@ import { ProblemBanner } from '@/components/problem-banner'
 import { AppShell } from '@/components/app-shell'
 import { FileUpload, type UploadedDoc } from '@/components/file-upload'
 import { AgencyNameForm, FullNameForm, DeleteAllForm } from './settings-forms'
+import { TeamPanel } from './team-panel'
+import type { Invite, Member } from '@/lib/team-types'
 
 export const instant = false
 
@@ -20,6 +22,21 @@ export default async function SettingsPage() {
     .select('id, name, status, created_at')
     .order('created_at', { ascending: false })
 
+  const { data: auth } = await supabase.auth.getUser()
+
+  const { data: memberRows } = await supabase
+    .from('profiles')
+    .select('id, full_name, role')
+    .order('full_name')
+
+  const { data: inviteRows } = await supabase
+    .from('invites')
+    .select('id, email, role, token, expires_at, accepted_at')
+    .is('accepted_at', null)
+    .order('created_at', { ascending: false })
+
+  const members = (memberRows ?? []) as Member[]
+  const invites = (inviteRows ?? []) as Invite[]
   const rows = (documents ?? []) as UploadedDoc[]
   const agencyId = profile.agencyId
   const agencyName = profile.agencyName
@@ -61,6 +78,18 @@ export default async function SettingsPage() {
 
         <Panel title="Agency" description="The name your staff see in the sidebar.">
           <AgencyNameForm initial={agencyName} canEdit={isAdmin} />
+        </Panel>
+
+        <Panel
+          title="Team"
+          description="Everyone here shares the same documents and the same question history."
+        >
+          <TeamPanel
+            members={members}
+            invites={invites}
+            isAdmin={isAdmin}
+            youId={auth.user?.id ?? null}
+          />
         </Panel>
 
         <Panel title="You" description="How you appear to the rest of the team.">

@@ -18,7 +18,21 @@ export async function signIn(formData: FormData) {
   redirect('/dashboard')
 }
 
+/**
+ * Creating a brand-new agency from the public login page is off by default.
+ * Accounts are made by invitation; set ALLOW_PUBLIC_SIGNUP=true in .env.local
+ * when you want to create one yourself.
+ */
 export async function signUp(formData: FormData) {
+  if (process.env.ALLOW_PUBLIC_SIGNUP !== 'true') {
+    redirect(
+      '/login?error=' +
+        encodeURIComponent(
+          'Policywright accounts are created by invitation. Ask your agency admin for a link.'
+        )
+    )
+  }
+
   const supabase = await createClient()
 
   const { error: signUpError } = await supabase.auth.signUp({
@@ -71,4 +85,55 @@ export async function signInWithProvider(
   }
 
   redirect(data.url)
+}
+
+
+/**
+ * The invited person creates their account and is attached to the agency that
+ * invited them. accept_invite checks the email matches the invite, so a
+ * forwarded link is useless to anyone else.
+ */
+export async function acceptInvite(formData: FormData) {
+  const token = String(formData.get('invite_token') ?? '')
+  const email = String(formData.get('email') ?? '').trim()
+  const fullName = String(formData.get('full_name') ?? '').trim()
+  const password = String(formData.get('password') ?? '')
+
+  const back = (message: string) =>
+    redirect(`/login?invite=${token}&error=` + encodeURIComponent(message))
+
+  if (!token) back('That invite link is incomplete.')
+  if (!fullName) back('Enter your name.')
+  if (password.length < 8) back('Use a password of at least 8 characters.')
+
+  const supabase = await createClient()
+
+  const { error: signUpError } = await supabase.auth.signUp({ email, password })
+
+  if (signUpError) {
+    // Someone who already has a login can accept the invite by signing in.
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+    if (signInError) back(signUpError.message)
+  }
+
+  // With "Confirm email" switched on in Supabase, sign-up returns no session.
+  // Say so plainly instead of failing inside the database.
+  const { data: who } = await supabase.auth.getUser()
+  if (!who.user) {
+    back(
+      'Check your email and confirm your address, then open this invite link again.'
+    )
+  }
+
+  const { error: rpcError } = await supabase.rpc('accept_invite', {
+    invite_token: token,
+    user_full_name: fullName,
+  })
+
+  if (rpcError) back(rpcError.message)
+
+  redirect('/dashboard')
 }

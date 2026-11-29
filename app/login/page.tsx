@@ -1,19 +1,47 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { AuthForm } from '@/components/auth-form'
+import { InviteForm } from '@/components/invite-form'
 import { LogoMark } from '@/components/nav'
+import { createClient } from '@/lib/supabase/server'
 
 export const instant = false
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; mode?: string }>
+  searchParams: Promise<{ error?: string; mode?: string; invite?: string }>
 }) {
   await connection()
 
   const params = await searchParams
   const isSignUp = params.mode === 'signup'
+
+  // An invite link lands here. Look it up before rendering so we can show who
+  // invited them, or say plainly that the link is no longer good.
+  let invite: { token: string; email: string; agencyName: string } | null = null
+  let inviteProblem: string | null = null
+
+  if (params.invite) {
+    const supabase = await createClient()
+    const { data } = await supabase.rpc('invite_preview', {
+      invite_token: params.invite,
+    })
+    const row = Array.isArray(data) ? data[0] : null
+
+    if (!row) {
+      inviteProblem = 'That invite link is not valid. Ask for a new one.'
+    } else if (!row.valid) {
+      inviteProblem =
+        'That invite has expired or has already been used. Ask for a new one.'
+    } else {
+      invite = {
+        token: params.invite,
+        email: row.email as string,
+        agencyName: row.agency_name as string,
+      }
+    }
+  }
 
   return (
     <div className="pw-auth-bg relative flex min-h-screen flex-col overflow-hidden">
@@ -27,13 +55,15 @@ export default async function LoginPage({
           </span>
         </Link>
 
-        <Link
-          href={isSignUp ? '/login' : '/login?mode=signup'}
-          className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-900 shadow-sm transition-colors hover:border-neutral-400"
-        >
-          {isSignUp ? 'Sign in' : 'Create account'}
-          <span aria-hidden>&rarr;</span>
-        </Link>
+        {(isSignUp || invite) && (
+          <Link
+            href="/login"
+            className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-900 shadow-sm transition-colors hover:border-neutral-400"
+          >
+            Sign in
+            <span aria-hidden>&rarr;</span>
+          </Link>
+        )}
       </header>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-6 pb-20">
@@ -54,19 +84,34 @@ export default async function LoginPage({
           </span>
 
           <h1 className="pw-display mt-6 text-center text-[34px] leading-none text-neutral-900 sm:text-[40px]">
-            {isSignUp ? 'Get set up.' : 'Welcome back.'}
+            {invite
+              ? 'You\u2019re invited.'
+              : isSignUp
+                ? 'Get set up.'
+                : 'Welcome back.'}
           </h1>
           <p className="mt-3 text-center text-[15px] text-neutral-500">
-            {isSignUp
-              ? 'Your policies, answerable in a few minutes.'
-              : 'Your policies are waiting.'}
+            {invite
+              ? `Join ${invite.agencyName} on Policywright.`
+              : isSignUp
+                ? 'Your policies, answerable in a few minutes.'
+                : 'Your policies are waiting.'}
           </p>
 
           <div className="mt-8 w-full max-w-[400px]">
-            <AuthForm
-              mode={isSignUp ? 'signup' : 'signin'}
-              error={params.error}
-            />
+            {invite ? (
+              <InviteForm
+                token={invite.token}
+                email={invite.email}
+                agencyName={invite.agencyName}
+                error={params.error}
+              />
+            ) : (
+              <AuthForm
+                mode={isSignUp ? 'signup' : 'signin'}
+                error={inviteProblem ?? params.error}
+              />
+            )}
           </div>
         </div>
       </main>
