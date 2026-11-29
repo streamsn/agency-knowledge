@@ -1,15 +1,28 @@
 import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
+import './policywright.css'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+/**
+ * Matcha Boom — headings.
+ * Free for personal and commercial use (app/fonts/MatchaBoom-LICENSE.txt).
+ * Caps-only typeface, so headings render uppercase by design.
+ */
+const matcha = localFont({
+  src: './fonts/MatchaBoom.otf',
+  variable: '--font-matcha',
+  display: 'swap',
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+/**
+ * LT Rogile — body text.
+ * Personal-use license (app/fonts/LTRogile-LICENSE.txt).
+ * Commercial use needs a license from luminotypefonts.com.
+ */
+const rogile = localFont({
+  src: './fonts/LTRogile-Regular.ttf',
+  variable: '--font-rogile',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -30,7 +43,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${matcha.variable} ${rogile.variable} pw-body antialiased`}
       >
         {children}
       </body>

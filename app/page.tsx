@@ -1,11 +1,15 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { Wordmark } from '@/components/nav'
 import { LeadForm } from '@/components/lead-form'
-import { GridBackdrop } from '@/components/grid-backdrop'
+import { PillNav } from '@/components/pill-nav'
+import { Bento } from '@/components/bento'
+import * as PricingCard from '@/components/pricing-card'
 
 export const instant = false
+
+const ACCENT = '#1B4965'
+const GREEN = '#15803D'
 
 export default async function LandingPage() {
   await connection()
@@ -16,184 +20,322 @@ export default async function LandingPage() {
   } = await supabase.auth.getUser()
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Nav */}
-      <header className="border-b border-neutral-100">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Wordmark />
-          {user ? (
-            <Link
-              href="/dashboard"
-              className="text-sm text-neutral-600 transition-colors hover:text-neutral-900"
-            >
-              Go to dashboard
-            </Link>
-          ) : (
-            <Link
-              href="/login"
-              className="text-sm text-neutral-600 transition-colors hover:text-neutral-900"
-            >
-              Sign in
-            </Link>
-          )}
+    <div className="bg-white text-[#0F1115]">
+      {/* Floating nav — sits over the page, takes up no space of its own */}
+      <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+        <div className="pointer-events-auto">
+          <PillNav signedIn={Boolean(user)} />
         </div>
-      </header>
+      </div>
 
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <GridBackdrop />
-        <div className="relative z-10 mx-auto max-w-3xl px-6 pb-20 pt-20 sm:pt-28">
-          <h1 className="text-[34px] font-semibold leading-[1.1] tracking-tight text-neutral-900 sm:text-5xl">
+      <section id="top" className="relative overflow-hidden bg-[#FAFAFA]">
+        <div className="pw-grid-backdrop" aria-hidden />
+
+        <div className="relative z-10 mx-auto max-w-3xl px-6 pb-4 pt-24 text-center sm:pt-32">
+          <Eyebrow centered>For independent insurance agencies</Eyebrow>
+          <h1 className="pw-display mt-5 text-[32px] leading-[1.1] sm:text-[48px]">
             Stop being the walking policy manual.
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-neutral-600">
-            Your staff ask coverage questions about your agency&rsquo;s own
-            policies and procedures. Policywright answers them, and shows the
-            exact document and page the answer came from.
+          <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-neutral-600">
+            Your staff ask a coverage question. Policywright answers it out of
+            your own policies and shows the page it came from. Nobody has to
+            interrupt you, and nobody has to guess.
           </p>
 
-          <div className="mt-8 max-w-xl">
-            <LeadForm source="hero" />
+          <div className="mx-auto mt-8 max-w-lg">
+            <LeadForm
+              source="hero"
+              note="No call, no calendar link. One email with a 90-second video."
+            />
           </div>
         </div>
+
+        {/* Product mock */}
+        <div className="relative z-10 mx-auto mt-12 max-w-3xl px-6">
+          <div className="overflow-hidden rounded-none border border-neutral-200 bg-white shadow-[0_24px_60px_-24px_rgba(15,17,21,0.28)]">
+            <div className="flex items-center gap-2 border-b border-neutral-100 bg-[#FBFBFB] px-4 py-2.5">
+              <span className="pw-dot-red h-3 w-3 rounded-full" />
+              <span className="pw-dot-amber h-3 w-3 rounded-full" />
+              <span className="pw-dot-green h-3 w-3 rounded-full" />
+              <span className="ml-3 text-xs text-neutral-400">Policywright</span>
+            </div>
+            <div className="px-6 py-6 text-left">
+              <p className="text-sm font-semibold">
+                A driver rents a box truck for six weeks. Is it covered for
+                liability?
+              </p>
+              <p className="mt-3 text-[15px] leading-relaxed text-neutral-700">
+                <span className="font-semibold text-[#0F1115]">No.</span>{' '}
+                Endorsement CM-AU-104 removes hired auto liability for any auto
+                hired for 30 or more consecutive days. Six weeks is 42 days, so
+                the truck would have to be scheduled in the Declarations with a
+                premium charged.
+              </p>
+              <div className="mt-5">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+                  Source
+                </p>
+                <div
+                  className="mt-2 flex items-start gap-2.5 rounded-none border px-3 py-2.5"
+                  style={{
+                    borderColor: `${ACCENT}26`,
+                    backgroundColor: `${ACCENT}0A`,
+                  }}
+                >
+                  <svg
+                    className="mt-0.5 shrink-0"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke={ACCENT}
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden
+                  >
+                    <path d="M3 2.5h7l3 3v8H3z" />
+                    <path d="M9.5 2.5V6H13" />
+                  </svg>
+                  <span className="text-xs leading-relaxed text-neutral-600">
+                    commercial-auto-policy.pdf, page 6 &mdash; ENDORSEMENT
+                    CM-AU-104
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p className="mt-3 text-center text-xs text-neutral-400">
+            Real output, run against a sample commercial auto policy.
+          </p>
+        </div>
+
+        <div className="h-20" />
       </section>
 
-      {/* The problem */}
-      <Section>
-        <H2>Every answer runs through someone who already knows it</H2>
-        <Prose>
+      {/* Problem */}
+      <Section id="problem">
+        <Eyebrow>The problem</Eyebrow>
+        <H2>Your best person is everybody&rsquo;s search engine</H2>
+        <div className="mt-5 max-w-xl space-y-4 text-[15px] leading-relaxed text-neutral-600">
           <p>
-            A new CSR hits a question they can&rsquo;t answer. They open the
-            policy PDF, scroll, give up, and ask the person who has been there
-            longest. That person stops what they&rsquo;re doing. This happens
-            all day.
+            A client is on the phone. The CSR can&rsquo;t find it in a 60-page
+            policy, so they walk over and ask whoever has been there longest.
+            That person stops what they&rsquo;re doing. Again.
           </p>
           <p>
-            Sometimes nobody checks, and a client is told something the policy
-            doesn&rsquo;t say. That is the expensive version.
+            Then multiply it. Every new hire. Every carrier change. Every
+            endorsement nobody has read in two years.
           </p>
-        </Prose>
+          <p className="text-neutral-900">
+            The quiet days are the worse ones. Nobody asks, the client gets told
+            something the policy doesn&rsquo;t say, and you find out at claim
+            time.
+          </p>
+        </div>
       </Section>
 
       {/* How it works */}
-      <Section tint>
-        <H2>How it works</H2>
-        <ol className="mt-7 grid gap-5 sm:grid-cols-3">
+      <Section tint wide>
+        <Eyebrow>How it works</Eyebrow>
+        <H2>Three steps. The third one is the one you pay for.</H2>
+
+        <ol className="mt-10 grid gap-px bg-neutral-200 sm:grid-cols-3">
           <Step
             n={1}
-            title="Upload your documents"
-            body="Policies, carrier guidelines, written procedures. PDF or Word. It reads them in seconds."
+            label="Monday morning"
+            title="Send me your documents"
+            body="Policies, carrier guidelines, the procedures that live in someone’s head. PDF or Word."
+            meta="Ready in seconds"
           />
           <Step
             n={2}
-            title="Staff ask a question"
-            body="In plain English, the way they'd ask a colleague. From a desk or a phone."
+            label="Monday afternoon"
+            title="Your staff start asking"
+            body="Plain English, the way they’d ask the person two desks over. Works on a phone."
+            meta="No training needed"
           />
           <Step
             n={3}
-            title="Get an answer with the source"
-            body="The answer, plus the document, the page, and the exact wording it came from."
+            label="Every day after"
+            title="They get the page number"
+            body="The answer, the document, the page, and the exact wording. Checkable in ten seconds."
+            meta="This is the part that protects you"
+            highlight
           />
         </ol>
       </Section>
 
-      {/* Why citations */}
-      <Section>
-        <H2>Why the source matters more than the answer</H2>
-        <Prose>
-          <p>
-            A general AI chatbot will answer a coverage question confidently
-            whether or not it has read your policy. In insurance that is not a
-            feature, it is a liability.
-          </p>
-          <p>
-            Policywright reads nothing but the documents you upload. It never
-            searches the internet. Every answer points at the page it came from,
-            so anyone can check it in ten seconds. And when the answer
-            isn&rsquo;t in your documents, it says exactly that instead of
-            guessing.
-          </p>
-        </Prose>
-
-        <ExampleAnswer />
+      {/* Why it's different */}
+      <Section wide>
+        <Eyebrow>Why it&rsquo;s different</Eyebrow>
+        <H2>It can only read what you give it</H2>
+        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-neutral-600">
+          You have probably asked ChatGPT a coverage question. It answered.
+          Confidently. Whether or not it had ever seen your policy. Policywright
+          can&rsquo;t do that &mdash; and when the answer isn&rsquo;t in your
+          documents, it says so.
+        </p>
+        <Bento />
       </Section>
 
       {/* Pricing */}
-      <Section tint>
-        <H2>Pricing</H2>
-        <div className="mt-7 max-w-md rounded-xl border border-neutral-200 bg-white p-7 shadow-sm">
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-semibold tracking-tight text-neutral-900">
-              $350
-            </span>
-            <span className="text-sm text-neutral-500">per month</span>
-          </div>
-          <p className="mt-1.5 text-sm text-neutral-500">
-            Plus a one-time $500 setup, which covers getting your documents in
-            and working.
+      <Section tint wide id="pricing">
+        <div className="text-center">
+          <Eyebrow centered>Pricing</Eyebrow>
+          <h2 className="pw-display mt-4 text-[22px] leading-[1.2] sm:text-[27px]">
+            Two ways to pay. Same product.
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-neutral-600">
+            Pay less up front and more each month, or more up front and less
+            each month. Whole agency either way.
           </p>
-          <ul className="mt-5 space-y-2.5 border-t border-neutral-100 pt-5 text-sm text-neutral-700">
-            <Tick>Unlimited questions for your whole team</Tick>
-            <Tick>Unlimited documents</Tick>
-            <Tick>Your documents stay private to your agency</Tick>
-            <Tick>Cancel any time</Tick>
-          </ul>
         </div>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <Plan
+            name="Easy start"
+            badge="Lower upfront"
+            price="$350"
+            setup="$500 one-time setup"
+            blurb="Least to find today. Best if you want to try it without a big first cheque."
+            features={[
+              'Unlimited questions, every person in the office',
+              'Unlimited documents',
+              'Every answer shows its source',
+              'Your files stay private to your agency',
+            ]}
+            extras={['Adding a new hire', 'Uploading more policies later', 'Cancelling, any month']}
+          />
+
+          <Plan
+            name="Settled in"
+            badge="Lower monthly"
+            price="$250"
+            setup="$750 one-time setup"
+            blurb="Costs less overall from month three onward. Best if you already know you’ll keep it."
+            features={[
+              'Everything in Easy start',
+              '$100 less every month, forever',
+              'Cheaper in total from month 3',
+              'Same unlimited use, same privacy',
+            ]}
+            extras={['Adding a new hire', 'Uploading more policies later', 'Cancelling, any month']}
+            featured
+          />
+        </div>
+
       </Section>
 
       {/* FAQ */}
-      <Section>
-        <H2>Questions people ask first</H2>
-        <div className="mt-7 divide-y divide-neutral-200 border-y border-neutral-200">
-          <Faq q="Where do my documents live, and who can see them?">
-            They&rsquo;re stored in a private, access-controlled database, and
-            they&rsquo;re locked to your agency. Nobody else using Policywright
-            can see them, and they are never used to train anything.
+      <Section id="faq" wide>
+        <Eyebrow>Questions</Eyebrow>
+        <H2>What agency owners ask first</H2>
+
+        <div className="mt-9 grid gap-px bg-neutral-200 sm:grid-cols-2">
+          <Faq n="01" q="Who can see our documents?">
+            Only your agency. They sit in a private database locked to your
+            account, nobody else using Policywright can reach them, and they are
+            never used to train anything.
           </Faq>
-          <Faq q="What happens if it gets an answer wrong?">
-            Every answer shows the document and page it came from, so a wrong
-            answer is visible rather than hidden. If the documents disagree with
-            each other, it reports the conflict instead of picking a side. It is
+          <Faq n="02" q="What if it gets one wrong?">
+            Every answer shows the document and page, so a wrong one is visible
+            instead of hidden. If two documents disagree it reports both. It is
             a research tool for your staff, not a replacement for their
             judgement.
           </Faq>
-          <Faq q="What about scanned documents?">
-            A scan is a picture, so there is no text to read. If a file
-            won&rsquo;t process it will tell you, and you&rsquo;ll need a
-            text-searchable version from the carrier.
+          <Faq n="03" q="Our policies are scanned. Does that work?">
+            Not yet. A scan is a picture, so there is no text to read. It will
+            tell you straight away rather than fail quietly, and you can ask the
+            carrier for a text version.
           </Faq>
-          <Faq q="How long does setup take?">
-            You upload files and they&rsquo;re ready in seconds. The setup fee
-            covers me doing it with you and checking the answers against your
-            actual policies before your staff touch it.
+          <Faq n="04" q="Do my staff need training?">
+            No. It is a box you type a question into. If they can ask a
+            colleague, they can use it.
+          </Faq>
+          <Faq n="05" q="How long until it&rsquo;s useful?">
+            Same day. Upload is seconds. The setup fee covers me checking the
+            answers against your real policies first.
+          </Faq>
+          <Faq n="06" q="What happens if we stop paying?">
+            Your documents are deleted. No lock-in, no export fee, no
+            negotiation.
           </Faq>
         </div>
       </Section>
 
       {/* Closing CTA */}
-      <Section tint>
-        <H2>See it answer a real policy question</H2>
-        <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-600">
-          Ninety seconds, no call, no calendar link. You&rsquo;ll see a
-          question answered with its source, and a question it refuses to
-          answer.
-        </p>
-        <div className="mt-7 max-w-xl">
-          <LeadForm source="footer" compact />
+      <section className="border-t border-neutral-200/70 bg-[#FAFAFA]">
+        <div className="mx-auto max-w-3xl px-6 py-20 text-center">
+          <h2 className="pw-display text-[26px] leading-tight sm:text-[33px]">
+            Watch it refuse to answer a question
+          </h2>
+          <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-neutral-600">
+            Ninety seconds. You&rsquo;ll see a coverage question answered with
+            its page number, and then one it won&rsquo;t touch because the
+            answer isn&rsquo;t in the file. That second one is the whole pitch.
+          </p>
+          <div className="mx-auto mt-8 max-w-lg">
+            <LeadForm source="footer" buttonLabel="Send me the demo" />
+          </div>
         </div>
-      </Section>
+      </section>
 
-      <footer className="border-t border-neutral-100">
-        <div className="mx-auto flex max-w-5xl flex-col gap-3 px-6 py-8 text-sm text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
-          <Wordmark muted />
-          <div className="flex items-center gap-5">
-            <Link
-              href="/login"
-              className="transition-colors hover:text-neutral-900"
-            >
-              Sign in
-            </Link>
-            <span>Built for independent agencies</span>
+      {/* Footer */}
+      <footer className="border-t border-neutral-200 bg-white">
+        <div className="mx-auto max-w-5xl px-6 py-12">
+          <div className="grid gap-10 sm:grid-cols-3">
+            <div>
+              <p className="text-[15px] font-semibold tracking-tight text-neutral-900">
+                Policywright
+              </p>
+              <p className="mt-2 max-w-xs text-sm leading-relaxed text-neutral-500">
+                Policy answers for independent agencies, with the page number
+                attached to every one.
+              </p>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                Product
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-neutral-600">
+                <li>
+                  <a href="#pricing" className="hover:text-neutral-900">
+                    Pricing
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="hover:text-neutral-900">
+                    Questions
+                  </a>
+                </li>
+                <li>
+                  <Link href="/login" className="hover:text-neutral-900">
+                    Sign in
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-400">
+                Get in touch
+              </p>
+              <ul className="mt-3 space-y-2 text-sm text-neutral-600">
+                <li>Written replies, no phone tag.</li>
+                <li>
+                  <a href="#top" className="hover:text-neutral-900">
+                    Ask for the demo
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col gap-2 border-t border-neutral-200 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
+            <span>Built for independent agencies.</span>
           </div>
         </div>
       </footer>
@@ -203,108 +345,221 @@ export default async function LandingPage() {
 
 /* ---------------------------------------------------------------- pieces */
 
+function Plan({
+  name,
+  badge,
+  price,
+  setup,
+  blurb,
+  features,
+  extras,
+  featured = false,
+}: {
+  name: string
+  badge: string
+  price: string
+  setup: string
+  blurb: string
+  features: string[]
+  extras: string[]
+  featured?: boolean
+}) {
+  return (
+    <PricingCard.Card
+      className={
+        'max-w-none ' +
+        (featured ? 'border-[#1B4965]/40 shadow-[0_28px_70px_-30px_rgba(27,73,101,0.45)]' : '')
+      }
+    >
+      <PricingCard.Header>
+        <PricingCard.Plan>
+          <PricingCard.PlanName>
+            <span>{name}</span>
+          </PricingCard.PlanName>
+          <PricingCard.Badge
+            className={featured ? 'bg-[#1B4965] text-white border-[#1B4965]' : ''}
+          >
+            {badge}
+          </PricingCard.Badge>
+        </PricingCard.Plan>
+
+        <PricingCard.Price>
+          <PricingCard.MainPrice>{price}</PricingCard.MainPrice>
+          <PricingCard.Period>/ month</PricingCard.Period>
+        </PricingCard.Price>
+
+        <PricingCard.Description>{setup}</PricingCard.Description>
+      </PricingCard.Header>
+
+      <PricingCard.Body>
+        <p className="text-sm leading-relaxed text-neutral-600">{blurb}</p>
+
+        <PricingCard.List>
+          {features.map((item) => (
+            <PricingCard.ListItem key={item}>
+              <Check />
+              <span>{item}</span>
+            </PricingCard.ListItem>
+          ))}
+        </PricingCard.List>
+
+        <PricingCard.Separator>No charge for</PricingCard.Separator>
+
+        <PricingCard.List>
+          {extras.map((item) => (
+            <PricingCard.ListItem key={item}>
+              <Check />
+              <span>{item}</span>
+            </PricingCard.ListItem>
+          ))}
+        </PricingCard.List>
+      </PricingCard.Body>
+    </PricingCard.Card>
+  )
+}
+
 function Section({
   children,
   tint = false,
+  wide = false,
+  id,
 }: {
   children: React.ReactNode
   tint?: boolean
+  wide?: boolean
+  id?: string
 }) {
   return (
-    <section className={tint ? 'border-y border-neutral-100 bg-neutral-50' : ''}>
-      <div className="mx-auto max-w-3xl px-6 py-16">{children}</div>
+    <section
+      id={id}
+      className={
+        'border-t border-neutral-200/70 ' + (tint ? 'bg-[#FAFAFA]' : 'bg-white')
+      }
+    >
+      <div className={`mx-auto ${wide ? 'max-w-5xl' : 'max-w-3xl'} px-6 py-20`}>
+        {children}
+      </div>
     </section>
+  )
+}
+
+function Eyebrow({
+  children,
+  centered = false,
+}: {
+  children: React.ReactNode
+  centered?: boolean
+}) {
+  return (
+    <p
+      className={
+        'text-xs font-semibold uppercase tracking-[0.14em] ' +
+        (centered ? 'text-center' : '')
+      }
+      style={{ color: ACCENT }}
+    >
+      {children}
+    </p>
   )
 }
 
 function H2({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-2xl font-semibold tracking-tight text-neutral-900">
+    <h2 className="pw-display mt-4 text-[22px] leading-[1.2] sm:text-[27px]">
       {children}
     </h2>
   )
 }
 
-function Prose({ children }: { children: React.ReactNode }) {
+function Check() {
   return (
-    <div className="mt-5 max-w-xl space-y-4 text-[15px] leading-relaxed text-neutral-600">
-      {children}
-    </div>
+    <span className="mt-0.5 shrink-0">
+      <svg
+        width="15"
+        height="15"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke={GREEN}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+      >
+        <path d="M3 8.5l3.5 3.5L13 5" />
+      </svg>
+    </span>
   )
 }
 
 function Step({
   n,
+  label,
   title,
   body,
+  meta,
+  highlight = false,
 }: {
   n: number
+  label: string
   title: string
   body: string
+  meta: string
+  highlight?: boolean
 }) {
   return (
-    <li className="rounded-xl border border-neutral-200 bg-white p-5">
-      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-neutral-900 text-xs font-medium text-white">
+    <li className="flex flex-col bg-white">
+      <div
+        className="flex items-center gap-3 border-b border-neutral-200 px-5 py-3"
+        style={highlight ? { backgroundColor: `${ACCENT}0D` } : undefined}
+      >
+        <span
+          className="flex h-6 w-6 items-center justify-center text-xs font-bold text-white"
+          style={{ backgroundColor: ACCENT }}
+        >
+          {n}
+        </span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-400">
+          {label}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col px-5 py-5">
+        <h3 className="text-[16px] font-semibold leading-snug">{title}</h3>
+        <p className="mt-2 flex-1 text-sm leading-relaxed text-neutral-500">
+          {body}
+        </p>
+        <p
+          className="mt-5 border-t border-dashed border-neutral-200 pt-3 text-[11px] font-semibold uppercase tracking-[0.1em]"
+          style={{ color: highlight ? ACCENT : '#A3A3A3' }}
+        >
+          {meta}
+        </p>
+      </div>
+    </li>
+  )
+}
+
+function Faq({
+  n,
+  q,
+  children,
+}: {
+  n: string
+  q: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="bg-white p-6">
+      <span
+        className="text-[11px] font-bold tracking-[0.12em]"
+        style={{ color: ACCENT }}
+      >
         {n}
       </span>
-      <h3 className="mt-3 text-sm font-semibold text-neutral-900">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-neutral-500">{body}</p>
-    </li>
-  )
-}
-
-function Tick({ children }: { children: React.ReactNode }) {
-  return (
-    <li className="flex gap-2.5">
-      <span aria-hidden className="mt-[3px] text-neutral-400">
-        &#10003;
-      </span>
-      <span>{children}</span>
-    </li>
-  )
-}
-
-function Faq({ q, children }: { q: string; children: React.ReactNode }) {
-  return (
-    <details className="group py-4">
-      <summary className="cursor-pointer list-none text-[15px] font-medium text-neutral-900">
-        {q}
-      </summary>
-      <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-neutral-600">
+      <h3 className="mt-2 text-[15px] font-semibold leading-snug">{q}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-neutral-500">
         {children}
       </p>
-    </details>
-  )
-}
-
-/** A genuine answer from the product, run against a sample policy. */
-function ExampleAnswer() {
-  return (
-    <figure className="mt-8 max-w-xl overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
-      <div className="border-b border-neutral-100 px-5 py-3.5">
-        <p className="text-sm font-semibold text-neutral-900">
-          A driver rents a box truck for six weeks. Is it covered for liability?
-        </p>
-      </div>
-      <div className="px-5 py-4">
-        <p className="text-[15px] leading-relaxed text-neutral-800">
-          No. Endorsement CM-AU-104 removes hired auto liability for any auto
-          hired for 30 or more consecutive days. Six weeks is 42 days, so the
-          truck would have to be scheduled in the Declarations with a premium
-          charged before any coverage applies.
-        </p>
-        <div className="mt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">
-            Source
-          </p>
-          <p className="mt-1.5 rounded-lg border border-neutral-200 px-3 py-2 text-xs text-neutral-600">
-            commercial-auto-policy.pdf, page 6 &mdash; ENDORSEMENT CM-AU-104
-          </p>
-        </div>
-      </div>
-      <figcaption className="border-t border-neutral-100 bg-neutral-50 px-5 py-2.5 text-xs text-neutral-400">
-        Real output, run against a sample commercial auto policy.
-      </figcaption>
-    </figure>
+    </div>
   )
 }

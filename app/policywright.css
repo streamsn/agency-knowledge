@@ -1,0 +1,628 @@
+
+/* Loader --------------------------------------------------------------- */
+.pw-loader {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 9px);
+  gap: 5px;
+  width: 23px;
+  height: 23px;
+}
+.pw-loader span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #1b4965;
+  animation: pw-loader-pulse 1.2s ease-in-out infinite;
+}
+.pw-loader span:nth-child(1) { animation-delay: 0s; }
+.pw-loader span:nth-child(2) { animation-delay: 0.15s; }
+.pw-loader span:nth-child(4) { animation-delay: 0.3s; }
+.pw-loader span:nth-child(3) { animation-delay: 0.45s; }
+
+@keyframes pw-loader-pulse {
+  0%, 70%, 100% { opacity: 0.18; transform: scale(0.72); }
+  35% { opacity: 1; transform: scale(1); }
+}
+
+/* Pill nav ------------------------------------------------------------- */
+.pw-pillnav {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 10px 30px -18px rgba(15, 17, 21, 0.45);
+}
+.pw-pillnav-item {
+  position: relative;
+  padding: 7px 18px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #737373;
+  text-decoration: none;
+  transition: color 0.18s ease, background-color 0.18s ease;
+  white-space: nowrap;
+}
+.pw-pillnav-item:hover { color: #0f1115; }
+.pw-pillnav-item-active {
+  background-color: #0f1115;
+  color: #ffffff;
+}
+.pw-pillnav-signin {
+  color: #0f1115;
+  font-weight: 600;
+}
+.pw-pillnav-signin:hover {
+  background-color: #f5f5f5;
+}
+
+.pw-pillnav-item-active::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #0f1115;
+  box-shadow: 0 0 14px 4px rgba(15, 17, 21, 0.35);
+}
+
+/* Sign-in page --------------------------------------------------------- */
+.pw-auth-bg {
+  background:
+    radial-gradient(900px 500px at 88% 8%, rgba(34, 211, 238, 0.16), transparent 60%),
+    radial-gradient(700px 500px at 10% 0%, rgba(99, 102, 241, 0.10), transparent 60%),
+    #f7f8fc;
+}
+
+.pw-field:focus-within {
+  border-color: #22d3ee;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
+}
+
+.pw-signin-btn {
+  background: linear-gradient(180deg, #22e0f4 0%, #0fd3ec 100%);
+  color: #06323a;
+  box-shadow: 0 12px 28px -12px rgba(15, 211, 236, 0.75);
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+.pw-signin-btn:hover { filter: brightness(1.04); }
+.pw-signin-btn:active { transform: translateY(1px); }
+
+/* Hand-drawn ellipse around the bento stat --------------------------- */
+.pw-ellipse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 185%;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  border: 1.5px solid rgba(27, 73, 101, 0.28);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-loader span { animation: none; opacity: 0.6; }
+}
+
+
+/* Typography ---------------------------------------------------------------
+ * Matcha Boom for headings, Lato for body. Both are wired up in
+ * app/layout.tsx via next/font/local, which sets the two CSS variables.
+ * Both are free for commercial use.
+ */
+.pw-body {
+  font-family: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+}
+
+.pw-display {
+  font-family: var(--font-matcha), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.005em;
+}
+
+/* Kept so existing markup still resolves; same face as body now. */
+.pw-plain {
+  font-family: var(--font-lato), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Traffic-light window dots on the product mock */
+.pw-dot-red { background-color: #ff5f57; }
+.pw-dot-amber { background-color: #febc2e; }
+.pw-dot-green { background-color: #28c840; }
+
+/* ---------------------------------------------------------------------------
+ * Policywright global styles.
+ *
+ * Plain global CSS with a pw- prefix on every class, deliberately not CSS
+ * modules: generic names like .grid and .card collide with Tailwind utilities
+ * and with each other.
+ * ------------------------------------------------------------------------- */
+
+/* Hero backdrop
+ * From Uiverse.io by kennyotsu-monochromia - https://uiverse.io/kennyotsu-monochromia/spotty-cheetah-65
+ * MIT License, Copyright (c) adamgiebl, adamgiebl (Adam Giebl), kennyotsu-monochromia (kennyotsu monochromia)
+ */
+.pw-grid-backdrop {
+  --pw-grid-color: #e6e8eb;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(0deg, transparent 24%, var(--pw-grid-color) 25%, var(--pw-grid-color) 26%, transparent 27%, transparent 74%, var(--pw-grid-color) 75%, var(--pw-grid-color) 76%, transparent 77%, transparent),
+    linear-gradient(90deg, transparent 24%, var(--pw-grid-color) 25%, var(--pw-grid-color) 26%, transparent 27%, transparent 74%, var(--pw-grid-color) 75%, var(--pw-grid-color) 76%, transparent 77%, transparent);
+  background-size: 55px 55px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 55% at 50% 0%, #000 30%, transparent 100%);
+}
+
+/* Document status filter
+ * From Uiverse.io by uiverse-astronaut
+ */
+.pw-seg {
+  --c-ink: #0b0c0e;
+  --c-char: #1c1e21;
+  --c-hairline: #23262a;
+  --c-bone: #f4f1ea;
+  --c-fog: #9aa0a6;
+  --c-lichen: #a7e0c2;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 4px;
+  background-color: var(--c-char);
+  border-radius: 9999px;
+  border: 1px solid var(--c-hairline);
+  font-family: inherit;
+}
+
+.pw-seg-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 22px;
+  border-radius: 9999px;
+  color: var(--c-fog);
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pw-seg-tab:hover { color: var(--c-bone); }
+
+.pw-seg-tab-active {
+  background-color: var(--c-bone);
+  color: var(--c-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px -16px rgba(0, 0, 0, 0.65),
+    0 2px 6px -2px rgba(0, 0, 0, 0.45);
+}
+
+.pw-seg-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  background-color: rgba(167, 224, 194, 0.14);
+  color: var(--c-lichen);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.pw-seg-tab-active .pw-seg-chip {
+  background-color: rgba(11, 12, 14, 0.08);
+  color: var(--c-ink);
+  border-color: transparent;
+}
+
+.pw-seg-tab:focus-visible {
+  outline: 1px solid var(--c-lichen);
+  outline-offset: 2px;
+}
+
+/* 404 page
+ * From Uiverse.io by ashif_6672 - https://uiverse.io/ashif_6672/pretty-frog-18
+ * MIT License, Copyright (c) ashif_6672 (Ashif)
+ */
+
+
+.pw-nf-card {
+  --bg-gradient: linear-gradient(135deg, #1e1e24 0%, #2a2a35 100%);
+  --duck-body: #f4f4f5;
+  --duck-wing: #e4e4e7;
+  --duck-beak: #ff3b30;
+  --duck-feet: #ff9f0a;
+  --duck-eye: #18181b;
+
+  --base-speed: 1s;
+  --turbo-speed: 0.3s;
+
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  height: 500px;
+  background: var(--bg-gradient);
+  border-radius: 24px;
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.pw-nf-card:hover {
+  transform: translateY(-5px);
+  --base-speed: var(--turbo-speed);
+}
+
+.pw-nf-card:hover .pw-nf-error-code {
+  color: rgba(255, 255, 255, 0.1);
+}
+
+.pw-nf-error-container {
+  text-align: center;
+  z-index: 10;
+  margin-bottom: 2rem;
+  pointer-events: none;
+}
+
+.pw-nf-error-code {
+  font-size: 10rem;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.05);
+  line-height: 0.8;
+  transition: color 0.3s ease;
+  letter-spacing: -5px;
+}
+
+.pw-nf-error-msg {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #fff;
+  margin-top: -20px;
+  margin-bottom: 2rem;
+  letter-spacing: -0.5px;
+}
+
+.pw-nf-home-btn {
+  pointer-events: auto;
+  display: inline-block;
+  padding: 14px 32px;
+  background-color: #fff;
+  color: #000;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.pw-nf-home-btn:hover {
+  background-color: var(--duck-beak);
+  color: white;
+  transform: scale(1.05);
+}
+
+.pw-nf-duck-wrapper {
+  display: grid;
+  place-content: center;
+  z-index: 5;
+  transform: scale(0.85);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pw-nf-card:hover .pw-nf-duck-wrapper {
+  transform: scale(0.85) rotate(5deg) translateX(20px);
+}
+
+.pw-nf-duck {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.pw-nf-duck-inner {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  animation: birdUpDown calc(var(--base-speed) / 2) linear infinite;
+}
+
+.pw-nf-duck-head {
+  align-self: flex-end;
+  width: 6rem;
+  height: 4rem;
+  border-radius: 8rem 8rem 0 0;
+  background-color: var(--duck-body);
+  position: relative;
+  z-index: 1;
+}
+
+.pw-nf-duck-head::after,
+.pw-nf-duck-head::before {
+  content: '';
+  position: absolute;
+  border-radius: 1rem;
+  background-color: var(--duck-body);
+  width: 0.4rem;
+  height: 2rem;
+  top: 0;
+}
+
+.pw-nf-duck-head::after {
+  left: 44%;
+  transform: translate(-50%, -50%) rotate(-30deg);
+}
+
+.pw-nf-duck-head::before {
+  left: 45%;
+  transform: translate(-50%, -50%) rotate(10deg);
+}
+
+.pw-nf-duck-white {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  width: 0.6rem;
+  height: 1.3rem;
+  transform: rotate(40deg);
+  border-radius: 50%;
+  border-left: 0.2rem solid rgba(255, 255, 255, 0.8);
+}
+
+.pw-nf-duck-eye {
+  position: absolute;
+  bottom: 0.2rem;
+  right: 1rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background-color: var(--duck-eye);
+  animation: eyeAnimation 2s infinite linear;
+}
+
+.pw-nf-duck-mouth {
+  position: absolute;
+  right: 0;
+  top: 40%;
+  width: 1rem;
+  height: 1.2rem;
+  transform: translate(90%, -50%);
+  clip-path: polygon(0 0, 100% 40%, 100% 60%, 0% 100%);
+  border-radius: 0 1rem 1rem 0;
+  background-color: var(--duck-beak);
+}
+
+.pw-nf-duck-body {
+  width: 9.5rem;
+  height: 5rem;
+  border-radius: 1rem 0 16rem 16rem;
+  background-color: var(--duck-body);
+  position: relative;
+  overflow: hidden;
+}
+
+.pw-nf-duck-body::after {
+  content: '';
+  position: absolute;
+  width: 105%;
+  height: 200%;
+  left: 50%;
+  top: -95%;
+  transform: translate(-50%, 0.02rem) rotate(-6deg);
+  border-radius: 50%;
+  border-bottom: 1rem solid #e4e4e7;
+}
+
+.pw-nf-duck-wing {
+  position: absolute;
+  left: 0.6rem;
+  top: 55%;
+  width: 4rem;
+  height: 2.4rem;
+  border-radius: 1rem 1rem 4rem 4rem;
+  background-color: var(--duck-wing);
+  transform: translate(0, -50%);
+  transform-origin: right;
+  animation: wingAnimation var(--base-speed) linear infinite;
+  z-index: 1;
+}
+
+.pw-nf-duck-foot {
+  position: absolute;
+  width: 0.6rem;
+  height: 2rem;
+  background-color: var(--duck-feet);
+  z-index: -1;
+  left: 40%;
+  bottom: 0;
+  transform: translate(-50%, 80%);
+}
+
+.pw-nf-duck-foot::after {
+  content: '';
+  position: absolute;
+  width: 2rem;
+  height: 0.6rem;
+  bottom: 0;
+  left: -0.5rem;
+  background-color: var(--duck-feet);
+  border-radius: 1rem;
+}
+
+.pw-nf-duck-foot1 {
+  animation: footAns var(--base-speed) linear infinite;
+}
+
+.pw-nf-duck-foot2 {
+  animation: footAns var(--base-speed) calc(var(--base-speed) / 2) linear
+    infinite;
+}
+
+.pw-nf-surface {
+  position: absolute;
+  bottom: -1.9rem;
+  left: 55%;
+  transform: translateX(-50%);
+  background-color: rgba(0, 0, 0, 0.2);
+  width: 8rem;
+  height: 0.5rem;
+  border-radius: 1rem;
+  animation: surfaceAnimation calc(var(--base-speed) / 2) linear infinite;
+  filter: blur(2px);
+}
+
+.pw-nf-orb {
+  position: absolute;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(5px);
+  animation: orbAnimation 8s linear infinite;
+}
+
+.pw-nf-card:hover .pw-nf-orb {
+  width: 150px !important;
+  height: 2px !important;
+  border-radius: 2px;
+  background-color: rgba(255, 255, 255, 0.2);
+  animation-duration: 0.5s;
+}
+
+.pw-nf-orb1 {
+  top: 10%;
+  width: 40px;
+  height: 40px;
+  animation-delay: 0s;
+}
+
+.pw-nf-orb2 {
+  top: 30%;
+  width: 20px;
+  height: 20px;
+  animation-delay: -2s;
+}
+
+.pw-nf-orb3 {
+  top: 60%;
+  width: 60px;
+  height: 60px;
+  animation-delay: -4s;
+}
+
+.pw-nf-orb4 {
+  top: 80%;
+  width: 30px;
+  height: 30px;
+  animation-delay: -6s;
+}
+
+@keyframes surfaceAnimation {
+  0%,
+  100% {
+    transform: translateX(-50%) scaleX(0.9);
+  }
+  50% {
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@keyframes footAns {
+  0% {
+    transform: translate(-50%, 80%) rotate(0deg);
+  }
+  10% {
+    transform: translate(-150%, 80%) rotate(10deg);
+  }
+  20% {
+    transform: translate(-150%, 10%) rotate(10deg);
+  }
+  40% {
+    transform: translate(400%, 10%) rotate(-20deg);
+  }
+  60% {
+    transform: translate(600%, 60%) rotate(-20deg);
+  }
+  70% {
+    transform: translate(500%, 60%) rotate(0deg);
+  }
+}
+
+@keyframes birdUpDown {
+  0%,
+  100% {
+    transform: translateY(0.4rem);
+  }
+  50% {
+    transform: translateY(0rem);
+  }
+}
+
+@keyframes wingAnimation {
+  0%,
+  100% {
+    transform: translate(0, -50%) rotate(16deg);
+  }
+  50% {
+    transform: translate(0, -50%) rotate(-2deg);
+  }
+}
+
+@keyframes eyeAnimation {
+  0%,
+  20% {
+    transform: scaleY(1);
+  }
+  10% {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes orbAnimation {
+  0% {
+    transform: translateX(650px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-200px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pw-nf-duck-inner,
+  .pw-nf-duck-wing,
+  .pw-nf-duck-foot1,
+  .pw-nf-duck-foot2,
+  .pw-nf-surface,
+  .pw-nf-duck-eye,
+  .pw-nf-orb {
+    animation: none;
+  }
+}

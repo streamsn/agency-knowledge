@@ -5,6 +5,7 @@ const LINKS = [
   { href: '/dashboard', label: 'Home' },
   { href: '/ask', label: 'Ask' },
   { href: '/documents', label: 'Documents' },
+  { href: '/settings', label: 'Settings' },
 ] as const
 
 /**
@@ -18,7 +19,7 @@ export function Nav({
 }: {
   agencyName: string
   userName?: string | null
-  current: '/dashboard' | '/ask' | '/documents'
+  current: '/dashboard' | '/ask' | '/documents' | '/settings'
 }) {
   return (
     <header className="border-b border-neutral-200 bg-white">
@@ -61,15 +62,43 @@ export function Nav({
   )
 }
 
-export function Wordmark({ muted = false }: { muted?: boolean }) {
+/** The logo mark: three ruled lines, the last one short, like a dec page. */
+export function LogoMark({ tone = 'brand' }: { tone?: 'brand' | 'muted' }) {
   return (
     <span
       className={
-        'text-[15px] font-semibold tracking-tight ' +
-        (muted ? 'text-neutral-500' : 'text-neutral-900')
+        'flex h-7 w-7 items-center justify-center rounded-md ' +
+        (tone === 'brand' ? 'bg-[#1B4965]' : 'bg-white/10')
       }
     >
-      Policywright
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke={tone === 'brand' ? 'white' : '#9CA3AF'}
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        aria-hidden
+      >
+        <path d="M4 3.5h8M4 7h8M4 10.5h4" />
+      </svg>
+    </span>
+  )
+}
+
+export function Wordmark({ tone = 'brand' }: { tone?: 'brand' | 'muted' }) {
+  return (
+    <span className="flex items-center gap-2">
+      <LogoMark tone={tone} />
+      <span
+        className={
+          'text-[15px] font-semibold tracking-tight ' +
+          (tone === 'brand' ? 'text-neutral-900' : 'text-neutral-400')
+        }
+      >
+        Policywright
+      </span>
     </span>
   )
 }

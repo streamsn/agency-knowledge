@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { ask, type Source } from '@/app/actions/ask'
+import { Loader } from '@/components/loader'
+import { ArrowRightIcon } from '@/components/icons'
 
 type Turn = {
   question: string
@@ -22,6 +24,7 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLTextAreaElement>(null)
   const started = useRef(false)
 
   const run = useCallback(async (question: string) => {
@@ -48,7 +51,6 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
     setBusy(false)
   }, [])
 
-  // A question handed over from the dashboard is asked on arrival.
   useEffect(() => {
     if (started.current) return
     started.current = true
@@ -60,8 +62,7 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [turns, busy])
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
+  function submit() {
     const question = input.trim()
     if (!question || busy) return
     setInput('')
@@ -72,7 +73,7 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
     <div className="flex min-h-[55vh] flex-col">
       <div className="flex-1 space-y-9">
         {turns.length === 0 && (
-          <div className="rounded-xl border border-neutral-200 bg-white px-6 py-7">
+          <div className="rounded-2xl border border-neutral-200 bg-white px-6 py-7">
             <p className="text-sm text-neutral-900">
               Ask anything about your agency&rsquo;s uploaded documents.
             </p>
@@ -85,7 +86,10 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
-                  onClick={() => setInput(s)}
+                  onClick={() => {
+                    setInput(s)
+                    boxRef.current?.focus()
+                  }}
                   className="rounded-full border border-neutral-200 px-3 py-1 text-xs text-neutral-600 transition-colors hover:border-neutral-400 hover:text-neutral-900"
                 >
                   {s}
@@ -102,13 +106,13 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
             </p>
 
             {turn.answer === null && !turn.error && (
-              <p className="mt-3 animate-pulse text-sm text-neutral-400">
-                Reading your documents&hellip;
-              </p>
+              <div className="mt-4">
+                <Loader label="Reading your documents" />
+              </div>
             )}
 
             {turn.error && (
-              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {turn.error}
               </div>
             )}
@@ -121,15 +125,15 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
 
                 {turn.sources.length > 0 && (
                   <div className="mt-4 space-y-1.5">
-                    <p className="text-xs font-medium uppercase tracking-wide text-neutral-400">
+                    <p className="pw-plain text-xs font-medium uppercase tracking-wide text-neutral-400">
                       Sources
                     </p>
                     {turn.sources.map((s, j) => (
                       <details
                         key={j}
-                        className="rounded-lg border border-neutral-200 bg-white px-3.5 py-2.5"
+                        className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5"
                       >
-                        <summary className="cursor-pointer text-xs text-neutral-700">
+                        <summary className="pw-plain cursor-pointer text-xs text-neutral-700">
                           {s.document}
                           {s.page ? `, page ${s.page}` : ''}
                           {s.section ? ` — ${s.section}` : ''}
@@ -149,27 +153,39 @@ export function Chat({ initialQuestion = '' }: { initialQuestion?: string }) {
         <div ref={endRef} />
       </div>
 
-      <form
-        onSubmit={submit}
-        className="sticky bottom-0 mt-8 bg-neutral-50 py-4"
-      >
-        <div className="flex gap-2">
-          <input
+      {/* Message box */}
+      <div className="sticky bottom-0 mt-8 bg-white pb-2 pt-4">
+        <div className="pw-field rounded-2xl border border-neutral-200 bg-white p-3 transition-colors">
+          <textarea
+            ref={boxRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about a policy, a carrier rule or a procedure"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault()
+                submit()
+              }
+            }}
+            rows={3}
             disabled={busy}
-            className="flex-1 rounded-lg border border-neutral-300 bg-white px-4 py-3 text-sm text-neutral-900 shadow-sm outline-none transition-colors placeholder:text-neutral-400 focus:border-neutral-900 disabled:opacity-60"
+            placeholder="Type your question here."
+            className="block w-full resize-y bg-transparent px-1 text-[15px] leading-relaxed text-neutral-900 outline-none placeholder:text-neutral-400 disabled:opacity-60"
           />
-          <button
-            type="submit"
-            disabled={busy || !input.trim()}
-            className="rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-neutral-800 disabled:opacity-40 disabled:shadow-none"
-          >
-            Ask
-          </button>
+          <div className="mt-2 flex items-center justify-between px-1">
+            <span className="pw-plain text-xs text-neutral-400">
+              Enter to send, Shift + Enter for a new line
+            </span>
+            <button
+              onClick={submit}
+              disabled={busy || !input.trim()}
+              className="flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-40"
+            >
+              Ask
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-      </form>
+      </div>
     </div>
   )
 }

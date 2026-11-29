@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getAgencyProfile } from '@/lib/profile'
 import { embed, openai, toVector, ANSWER_MODEL } from '@/lib/openai'
 
 export type Source = {
@@ -77,12 +78,14 @@ export async function ask(question: string): Promise<AskResult> {
 
   const supabase = await createClient()
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('agency_id')
-    .single()
-  const agencyId = profile?.agency_id as string | undefined
-  if (!agencyId) return { ok: false, error: 'No agency found for this user.' }
+  const profile = await getAgencyProfile()
+  const agencyId = profile.agencyId
+  if (!agencyId) {
+    return {
+      ok: false,
+      error: profile.problem ?? 'No agency found for this user.',
+    }
+  }
 
   try {
     const [questionVector] = await embed([trimmed])
@@ -106,7 +109,7 @@ export async function ask(question: string): Promise<AskResult> {
     const hits = (matches ?? []) as Match[]
 
     if (hits.length === 0) {
-      await log(supabase, agencyId, trimmed, false)
+      await log(supabase, agencyId, profile.userName, trimmed, false, NOT_FOUND, [])
       return { ok: true, answer: NOT_FOUND, answered: false, sources: [] }
     }
 
@@ -136,8 +139,6 @@ export async function ask(question: string): Promise<AskResult> {
     const { answer, used } = parseReply(raw)
     const answered = answer.length > 0 && !answer.startsWith(NOT_FOUND)
 
-    await log(supabase, agencyId, trimmed, answered)
-
     // Show only the excerpts the answer actually leaned on.
     const sources: Source[] = answered
       ? used
@@ -157,10 +158,23 @@ export async function ask(question: string): Promise<AskResult> {
           })
       : []
 
+    const finalAnswer = answer || NOT_FOUND
+    const finalAnswered = answered && sources.length > 0
+
+    await log(
+      supabase,
+      agencyId,
+      profile.userName,
+      trimmed,
+      finalAnswered,
+      finalAnswer,
+      sources
+    )
+
     return {
       ok: true,
-      answer: answer || NOT_FOUND,
-      answered: answered && sources.length > 0,
+      answer: finalAnswer,
+      answered: finalAnswered,
       sources,
     }
   } catch (err) {
@@ -187,17 +201,32 @@ function parseReply(raw: string): { answer: string; used: number[] } {
   }
 }
 
+/**
+ * Writes the question AND the answer to the history, so the next person who
+ * needs it can read it instead of asking again. A failure here must never
+ * break the answer the user is waiting for, so it is swallowed.
+ */
 async function log(
   supabase: Awaited<ReturnType<typeof createClient>>,
   agencyId: string,
+  askedByName: string,
   question: string,
-  answered: boolean
+  answered: boolean,
+  answer: string,
+  sources: Source[]
 ) {
-  const { data: auth } = await supabase.auth.getUser()
-  await supabase.from('questions').insert({
-    agency_id: agencyId,
-    user_id: auth.user?.id ?? null,
-    question,
-    answered,
-  })
+  try {
+    const { data: auth } = await supabase.auth.getUser()
+    await supabase.from('questions').insert({
+      agency_id: agencyId,
+      user_id: auth.user?.id ?? null,
+      asked_by_name: askedByName,
+      question,
+      answered,
+      answer,
+      sources,
+    })
+  } catch {
+    // History is a convenience, not part of answering.
+  }
 }

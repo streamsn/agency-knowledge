@@ -47,3 +47,28 @@ export async function signOut() {
   await supabase.auth.signOut()
   redirect('/login')
 }
+
+export async function signInWithProvider(
+  provider: 'google' | 'facebook'
+): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+  const supabase = await createClient()
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider,
+    options: {
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/auth/callback`,
+    },
+  })
+
+  if (error || !data?.url) {
+    const name = provider === 'google' ? 'Google' : 'Facebook'
+    return {
+      ok: false,
+      error:
+        error?.message ??
+        `${name} sign-in is not switched on yet. Use email and password for now.`,
+    }
+  }
+
+  redirect(data.url)
+}

@@ -1,8 +1,8 @@
 // From Uiverse.io by uiverse-astronaut
-// Adapted into a document status filter.
+// Adapted into a document status filter. Styles live in app/policywright.css
+// under the pw-seg prefix.
 
 import Link from 'next/link'
-import styles from './status-filter.module.css'
 
 export type DocStatus = 'all' | 'ready' | 'processing' | 'failed'
 
@@ -20,19 +20,21 @@ export function StatusFilter({
   counts: Record<DocStatus, number>
 }) {
   return (
-    <div className={styles.seg} role="tablist" aria-label="Filter documents">
+    <div className="pw-seg" role="tablist" aria-label="Filter documents">
       {TABS.map((tab) => {
         const active = current === tab.value
         return (
           <Link
             key={tab.value}
-            href={tab.value === 'all' ? '/documents' : `/documents?status=${tab.value}`}
+            href={
+              tab.value === 'all' ? '/documents' : `/documents?status=${tab.value}`
+            }
             role="tab"
             aria-selected={active}
-            className={active ? `${styles.tab} ${styles.isActive}` : styles.tab}
+            className={active ? 'pw-seg-tab pw-seg-tab-active' : 'pw-seg-tab'}
           >
             {tab.label}
-            <span className={styles.chip}>{counts[tab.value]}</span>
+            <span className="pw-seg-chip">{counts[tab.value]}</span>
           </Link>
         )
       })}

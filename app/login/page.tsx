@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { connection } from 'next/server'
-import { signIn, signUp } from '@/app/actions/auth'
-import { Wordmark } from '@/components/nav'
+import { AuthForm } from '@/components/auth-form'
+import { LogoMark } from '@/components/nav'
 
 export const instant = false
 
@@ -16,107 +16,85 @@ export default async function LoginPage({
   const isSignUp = params.mode === 'signup'
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50">
-      <header className="px-6 py-5">
-        <Link href="/">
-          <Wordmark />
+    <div className="pw-auth-bg relative flex min-h-screen flex-col overflow-hidden">
+      <Rings />
+
+      <header className="relative z-10 flex items-center justify-between px-6 py-5 sm:px-10">
+        <Link href="/" className="flex items-center gap-2">
+          <LogoMark />
+          <span className="text-[15px] font-semibold tracking-tight text-neutral-900">
+            Policywright
+          </span>
+        </Link>
+
+        <Link
+          href={isSignUp ? '/login' : '/login?mode=signup'}
+          className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-2 text-sm font-medium text-neutral-900 shadow-sm transition-colors hover:border-neutral-400"
+        >
+          {isSignUp ? 'Sign in' : 'Create account'}
+          <span aria-hidden>&rarr;</span>
         </Link>
       </header>
 
-      <main className="flex flex-1 items-center justify-center px-6 pb-20">
-        <div className="w-full max-w-[340px]">
-          <h1 className="text-center text-xl font-semibold tracking-tight text-neutral-900">
-            {isSignUp ? 'Create your agency account' : 'Sign in'}
-          </h1>
-          <p className="mt-1.5 text-center text-sm leading-relaxed text-neutral-500">
-            Policy answers from your agency&rsquo;s own documents, with the
-            source shown every time.
-          </p>
-
-          <div className="mt-6 rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
-            {params.error && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                {params.error}
-              </div>
-            )}
-
-            <form action={isSignUp ? signUp : signIn} className="space-y-3.5">
-              {isSignUp && (
-                <>
-                  <Field name="agency_name" label="Agency name" />
-                  <Field name="full_name" label="Your name" />
-                </>
-              )}
-              <Field name="email" label="Email" type="email" />
-              <Field name="password" label="Password" type="password" />
-
-              <button
-                type="submit"
-                className="w-full rounded-lg bg-neutral-900 px-3 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-neutral-800"
-              >
-                {isSignUp ? 'Create account' : 'Sign in'}
-              </button>
-            </form>
-
-            <div className="my-5 flex items-center gap-3">
-              <span className="h-px flex-1 bg-neutral-200" />
-              <span className="text-xs text-neutral-400">
-                {isSignUp ? 'Already signed up?' : 'New here?'}
-              </span>
-              <span className="h-px flex-1 bg-neutral-200" />
-            </div>
-
-            <Link
-              href={isSignUp ? '/login' : '/login?mode=signup'}
-              className="block w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-center text-sm font-medium text-neutral-900 transition-colors hover:border-neutral-900"
+      <main className="relative z-10 flex flex-1 items-center justify-center px-6 pb-20">
+        <div className="flex w-full flex-col items-center">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F1115] shadow-[0_10px_30px_-10px_rgba(15,17,21,0.6)]">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="white"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              aria-hidden
             >
-              {isSignUp ? 'Sign in instead' : 'Create an account'}
-            </Link>
-          </div>
+              <path d="M4 3.5h8M4 7h8M4 10.5h4" />
+            </svg>
+          </span>
 
-          <p className="mt-6 text-center text-xs text-neutral-400">
-            Your documents stay private to your agency.{' '}
-            <Link href="/" className="underline underline-offset-2">
-              What is Policywright?
-            </Link>
+          <h1 className="pw-display mt-6 text-center text-[34px] leading-none text-neutral-900 sm:text-[40px]">
+            {isSignUp ? 'Get set up.' : 'Welcome back.'}
+          </h1>
+          <p className="mt-3 text-center text-[15px] text-neutral-500">
+            {isSignUp
+              ? 'Your policies, answerable in a few minutes.'
+              : 'Your policies are waiting.'}
           </p>
+
+          <div className="mt-8 w-full max-w-[400px]">
+            <AuthForm
+              mode={isSignUp ? 'signup' : 'signin'}
+              error={params.error}
+            />
+          </div>
         </div>
       </main>
     </div>
   )
 }
 
-function Field({
-  name,
-  label,
-  type = 'text',
-}: {
-  name: string
-  label: string
-  type?: string
-}) {
+/** Concentric arcs behind the form. */
+function Rings() {
   return (
-    <div>
-      <label
-        htmlFor={name}
-        className="mb-1.5 block text-xs font-medium text-neutral-600"
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <svg
+        className="absolute left-1/2 top-1/2 h-[1400px] w-[1400px] -translate-x-1/2 -translate-y-1/2"
+        viewBox="0 0 1400 1400"
+        fill="none"
       >
-        {label}
-      </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        required
-        autoComplete={
-          type === 'password'
-            ? 'current-password'
-            : type === 'email'
-              ? 'email'
-              : 'off'
-        }
-        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none transition-colors focus:border-neutral-900"
-      />
+        {[180, 280, 380, 480, 580, 680].map((r, i) => (
+          <circle
+            key={r}
+            cx="700"
+            cy="700"
+            r={r}
+            stroke={i % 2 === 0 ? '#6366F1' : '#22D3EE'}
+            strokeOpacity={0.14 - i * 0.015}
+            strokeWidth="1"
+          />
+        ))}
+      </svg>
     </div>
   )
 }
