@@ -6,7 +6,7 @@ import { captureLead } from '@/app/actions/lead'
 export function LeadForm({
   source,
   tone = 'light',
-  buttonLabel = 'Send me the 90-second demo',
+  buttonLabel = 'Show me how it answers',
   note,
 }: {
   source: string
@@ -46,10 +46,10 @@ export function LeadForm({
               : 'text-sm font-medium text-green-900'
           }
         >
-          Got it. The demo is on its way.
+          Got it. I&rsquo;ll reply personally within one business day.
         </p>
         <p className={dark ? 'mt-1 text-sm text-neutral-400' : 'mt-1 text-sm text-green-800'}>
-          Ninety seconds, from a real person, not an autoresponder.
+          From a real person, in writing. No call, no calendar link.
         </p>
       </div>
     )

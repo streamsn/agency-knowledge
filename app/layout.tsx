@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import { Lato } from 'next/font/google'
 import './globals.css'
 import './policywright.css'
+import { SITE_URL } from '@/lib/site'
 
 /**
  * Matcha Boom — headings.
@@ -25,9 +26,7 @@ const lato = Lato({
   display: 'swap',
 })
 
-const SITE =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
-  'http://localhost:3000'
+const SITE = SITE_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

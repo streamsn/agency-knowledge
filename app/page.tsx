@@ -47,7 +47,8 @@ export default async function LandingPage() {
           <div className="mx-auto mt-8 max-w-lg">
             <LeadForm
               source="hero"
-              note="No call, no calendar link. One email with a 90-second video."
+              buttonLabel="Show me how it answers"
+              note="No call, no calendar link. A written reply from me, usually same day."
             />
           </div>
         </div>
@@ -238,8 +239,10 @@ export default async function LandingPage() {
         <div className="mt-9 grid gap-px bg-neutral-200 sm:grid-cols-2">
           <Faq n="01" q="Who can see our documents?">
             Only your agency. They sit in a private database locked to your
-            account, nobody else using Policywright can reach them, and they are
-            never used to train anything.
+            account, and nobody else using Policywright can reach them. To
+            produce an answer the relevant text is sent to OpenAI&rsquo;s API,
+            which does not train on it. Nothing you upload is used to train
+            any model, here or there.
           </Faq>
           <Faq n="02" q="What if it gets one wrong?">
             Every answer shows the document and page, so a wrong one is visible
@@ -271,15 +274,16 @@ export default async function LandingPage() {
       <section className="border-t border-neutral-200/70 bg-[#FAFAFA]">
         <div className="mx-auto max-w-3xl px-6 py-20 text-center">
           <h2 className="pw-display text-[26px] leading-tight sm:text-[33px]">
-            Watch it refuse to answer a question
+            See it refuse to answer a question
           </h2>
           <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-neutral-600">
-            Ninety seconds. You&rsquo;ll see a coverage question answered with
-            its page number, and then one it won&rsquo;t touch because the
-            answer isn&rsquo;t in the file. That second one is the whole pitch.
+            Send me a coverage question your staff actually argue about. You
+            get back the answer with its page number, and, where the documents
+            do not cover it, the refusal instead. That second one is the whole
+            pitch.
           </p>
           <div className="mx-auto mt-8 max-w-lg">
-            <LeadForm source="footer" buttonLabel="Send me the demo" />
+            <LeadForm source="footer" buttonLabel="Send me a question" />
           </div>
         </div>
       </section>
@@ -328,6 +332,11 @@ export default async function LandingPage() {
               <ul className="mt-3 space-y-2 text-sm text-neutral-600">
                 <li>Written replies, no phone tag.</li>
                 <li>
+                  <Link href="/contact" className="hover:text-neutral-900">
+                    Contact
+                  </Link>
+                </li>
+                <li>
                   <a href="#top" className="hover:text-neutral-900">
                     Ask for the demo
                   </a>
@@ -344,6 +353,9 @@ export default async function LandingPage() {
               </Link>
               <Link href="/privacy" className="hover:text-neutral-700">
                 Privacy
+              </Link>
+              <Link href="/contact" className="hover:text-neutral-700">
+                Contact
               </Link>
             </div>
           </div>

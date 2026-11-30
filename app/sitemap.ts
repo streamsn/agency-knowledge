@@ -1,8 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-const SITE =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
-  'http://localhost:3000'
+import { SITE_URL as SITE } from '@/lib/site'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -11,6 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 1,
+    },
+    {
+      url: `${SITE}/contact`,
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.5,
     },
     {
       url: `${SITE}/terms`,

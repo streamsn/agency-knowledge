@@ -6,7 +6,7 @@
 const FAQ: { q: string; a: string }[] = [
   {
     q: 'Who can see our documents?',
-    a: 'Only your agency. They sit in a private database locked to your account, nobody else using Policywright can reach them, and they are never used to train anything.',
+    a: 'Only your agency. They sit in a private database locked to your account, and nobody else using Policywright can reach them. To produce an answer the relevant text is sent to OpenAI\u2019s API, which does not train on it. Nothing you upload is used to train any model, here or there.',
   },
   {
     q: 'What if it gets one wrong?',

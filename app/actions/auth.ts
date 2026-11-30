@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { SITE_URL } from '@/lib/site'
 
 export async function signIn(formData: FormData) {
   const supabase = await createClient()
@@ -62,29 +63,64 @@ export async function signOut() {
   redirect('/login')
 }
 
-export async function signInWithProvider(
-  provider: 'google' | 'facebook'
-): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
-  const supabase = await createClient()
+export type ActionResult = { ok: true } | { ok: false; error: string }
 
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider,
-    options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? ''}/auth/callback`,
-    },
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+/**
+ * Sends the "set a new password" email.
+ *
+ * The answer is deliberately the same whether or not the address has an
+ * account, so this cannot be used to find out who our customers are.
+ */
+export async function requestPasswordReset(
+  formData: FormData
+): Promise<ActionResult> {
+  const email = String(formData.get('email') ?? '').trim().toLowerCase()
+
+  if (!EMAIL.test(email)) {
+    return { ok: false, error: 'That email address does not look right.' }
+  }
+
+  const supabase = await createClient()
+  await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${SITE_URL}/auth/callback?next=/reset/update`,
   })
 
-  if (error || !data?.url) {
-    const name = provider === 'google' ? 'Google' : 'Facebook'
+  return { ok: true }
+}
+
+/**
+ * Sets the new password. Reached only with the session the reset link
+ * created, so there is nothing else to verify here.
+ */
+export async function updatePassword(
+  formData: FormData
+): Promise<ActionResult> {
+  const password = String(formData.get('password') ?? '')
+  const confirm = String(formData.get('confirm') ?? '')
+
+  if (password.length < 8) {
+    return { ok: false, error: 'Use a password of at least 8 characters.' }
+  }
+  if (password !== confirm) {
+    return { ok: false, error: 'Those two passwords are not the same.' }
+  }
+
+  const supabase = await createClient()
+
+  const { data: who } = await supabase.auth.getUser()
+  if (!who.user) {
     return {
       ok: false,
-      error:
-        error?.message ??
-        `${name} sign-in is not switched on yet. Use email and password for now.`,
+      error: 'That reset link has expired. Ask for a new one.',
     }
   }
 
-  redirect(data.url)
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) return { ok: false, error: error.message }
+
+  return { ok: true }
 }
 
 

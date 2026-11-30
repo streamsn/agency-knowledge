@@ -49,6 +49,9 @@ export function LegalPage({
           <Link href="/privacy" className="hover:text-neutral-900">
             Privacy
           </Link>
+          <Link href="/contact" className="hover:text-neutral-900">
+            Contact
+          </Link>
           <Link href="/" className="hover:text-neutral-900">
             Home
           </Link>
