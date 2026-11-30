@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { LegalPage, Clause } from '@/app/legal/legal-page'
 
 export const metadata: Metadata = {
@@ -86,9 +87,10 @@ export default function TermsPage() {
 
       <Clause heading="Cancelling">
         <p>
-          You may cancel at any time with 30 days&rsquo; notice. You will not be
-          billed again after the notice period. There is no cancellation fee and
-          no charge to get your documents back.
+          You may cancel at any time, with no notice period. Cancelling stops
+          the next monthly charge; the month already paid for runs to its end.
+          There is no cancellation fee and no charge to get your documents
+          back.
         </p>
         <p>
           On cancellation your documents and the questions your staff asked are
@@ -134,8 +136,12 @@ export default function TermsPage() {
 
       <Clause heading="Contact">
         <p>
-          Questions about these terms: use the contact address shown on the
-          Policywright website.
+          Questions about these terms, or about the data held about you, go
+          through the{' '}
+          <Link href="/contact" className="underline underline-offset-2">
+            contact form
+          </Link>
+          . Replies are in writing, normally within one business day.
         </p>
       </Clause>
     </LegalPage>

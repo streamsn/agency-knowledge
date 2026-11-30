@@ -55,22 +55,23 @@ export function PillNav({ signedIn = false }: { signedIn?: boolean }) {
   }, [])
 
   return (
-    <div className="pw-pillnav">
+    <nav className="pw-pillnav" aria-label="Page sections">
       {ITEMS.map((item) => (
         <a
           key={item.id}
           href={`#${item.id}`}
           onClick={() => setActive(item.id)}
+          aria-current={active === item.id ? 'true' : undefined}
           className={
-            'pw-pillnav-item ' +
-            (active === item.id ? 'pw-pillnav-item-active' : '')
+            'pw-pillnav-item' +
+            (active === item.id ? ' pw-pillnav-item-active' : '')
           }
         >
           {item.label}
         </a>
       ))}
 
-      <span className="mx-1 h-5 w-px bg-neutral-200" aria-hidden />
+      <span className="pw-pillnav-divider" aria-hidden />
 
       <Link
         href={signedIn ? '/dashboard' : '/login'}
@@ -78,6 +79,6 @@ export function PillNav({ signedIn = false }: { signedIn?: boolean }) {
       >
         {signedIn ? 'Dashboard' : 'Sign in'}
       </Link>
-    </div>
+    </nav>
   )
 }

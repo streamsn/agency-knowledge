@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { LegalPage, Clause } from '@/app/legal/legal-page'
 
 export const metadata: Metadata = {
@@ -106,8 +107,12 @@ export default function PrivacyPage() {
         </p>
         <p>
           To delete your entire account, including your question history, ask
-          using the contact address on the website. It will be done within 30
-          days and you will get confirmation when it is.
+          through the{' '}
+          <Link href="/contact" className="underline underline-offset-2">
+            contact form
+          </Link>
+          . It will be done within 30 days and you will get confirmation when
+          it is.
         </p>
         <p>
           You can also ask for a copy of what is held about you, or ask for
@@ -143,8 +148,12 @@ export default function PrivacyPage() {
 
       <Clause heading="Contact">
         <p>
-          For anything about your data, including deletion, use the contact
-          address shown on the Policywright website.
+          For anything about your data — a copy of it, a correction, or
+          deletion — use the{' '}
+          <Link href="/contact" className="underline underline-offset-2">
+            contact form
+          </Link>
+          . Replies are in writing, normally within one business day.
         </p>
       </Clause>
     </LegalPage>

@@ -29,9 +29,25 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (!user && request.nextUrl.pathname.startsWith('/dashboard')) {
+  // Every signed-in area, not just /dashboard. Row-level security already
+  // stops one agency reading another's rows, but without this an anonymous
+  // visitor could still load /ask, /documents, /history and /settings and see
+  // the app shell with an error in it.
+  const PROTECTED = [
+    '/dashboard',
+    '/ask',
+    '/documents',
+    '/history',
+    '/settings',
+  ]
+
+  const { pathname } = request.nextUrl
+
+  if (!user && PROTECTED.some((p) => pathname === p || pathname.startsWith(p + '/'))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    url.search = ''
+    url.searchParams.set('error', 'Sign in to open that page.')
     return NextResponse.redirect(url)
   }
 

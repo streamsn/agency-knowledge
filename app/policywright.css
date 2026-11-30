@@ -52,6 +52,35 @@
   background-color: #0f1115;
   color: #ffffff;
 }
+/* :hover is more specific than the active class, so without this the label of
+ * the item you just clicked turns #0f1115 on a #0f1115 pill and disappears. */
+.pw-pillnav-item-active:hover,
+.pw-pillnav-item-active:focus-visible {
+  color: #ffffff;
+}
+.pw-pillnav-item:focus-visible,
+.pw-pillnav-signin:focus-visible {
+  outline: 2px solid #1b4965;
+  outline-offset: 2px;
+}
+.pw-pillnav-divider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background-color: #e5e5e5;
+}
+
+/* The five items are ~440px wide at the default size, which overflows a phone
+ * and clips Home and Sign in off opposite edges. Shrink rather than wrap. */
+@media (max-width: 540px) {
+  .pw-pillnav { gap: 0; padding: 4px; }
+  .pw-pillnav-item { padding: 7px 11px; font-size: 13px; }
+  .pw-pillnav-divider { margin: 0 2px; }
+}
+@media (max-width: 390px) {
+  .pw-pillnav-item { padding: 6px 8px; font-size: 12px; }
+}
 .pw-pillnav-signin {
   color: #0f1115;
   font-weight: 600;
@@ -60,40 +89,30 @@
   background-color: #f5f5f5;
 }
 
-.pw-pillnav-item-active::before {
-  content: "";
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 34px;
-  height: 3px;
-  border-radius: 9999px;
-  background: #0f1115;
-  box-shadow: 0 0 14px 4px rgba(15, 17, 21, 0.35);
-}
-
 /* Sign-in page --------------------------------------------------------- */
+/* This is the page where an agency decides whether to trust us with client
+ * files. It uses the same palette as the landing page on purpose. */
 .pw-auth-bg {
-  background:
-    radial-gradient(900px 500px at 88% 8%, rgba(34, 211, 238, 0.16), transparent 60%),
-    radial-gradient(700px 500px at 10% 0%, rgba(99, 102, 241, 0.10), transparent 60%),
-    #f7f8fc;
+  background: #fafafa;
 }
 
 .pw-field:focus-within {
-  border-color: #22d3ee;
-  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14);
+  border-color: #0f1115;
+  box-shadow: 0 0 0 3px rgba(15, 17, 21, 0.08);
 }
 
 .pw-signin-btn {
-  background: linear-gradient(180deg, #22e0f4 0%, #0fd3ec 100%);
-  color: #06323a;
-  box-shadow: 0 12px 28px -12px rgba(15, 211, 236, 0.75);
-  transition: filter 0.18s ease, transform 0.18s ease;
+  background-color: #0f1115;
+  color: #ffffff;
+  box-shadow: 0 10px 26px -12px rgba(15, 17, 21, 0.55);
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
-.pw-signin-btn:hover { filter: brightness(1.04); }
+.pw-signin-btn:hover { background-color: #262626; }
 .pw-signin-btn:active { transform: translateY(1px); }
+.pw-signin-btn:focus-visible {
+  outline: 2px solid #1b4965;
+  outline-offset: 2px;
+}
 
 /* Hand-drawn ellipse around the bento stat --------------------------- */
 .pw-ellipse {
