@@ -135,10 +135,10 @@ export function AuthForm({
           </>
         ) : (
           <>
-            No account yet? Accounts are set up for your agency.{' '}
+            Accounts are set up for your agency.{' '}
             <Link
               href="/contact"
-              className="font-medium text-neutral-900 underline underline-offset-4"
+              className="font-medium whitespace-nowrap text-neutral-900 underline underline-offset-4"
             >
               Ask for access
             </Link>

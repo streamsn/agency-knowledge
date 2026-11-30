@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <LegalPage title="Contact" updated="30 November 2026">
+    <LegalPage title="Contact">
       <div className="space-y-3 text-[15px] leading-relaxed text-neutral-700">
         <p>
           Everything here is handled in writing, by one person, usually within
