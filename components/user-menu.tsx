@@ -82,7 +82,14 @@ export function UserMenu({
           </div>
 
           <div className="border-t border-neutral-100 p-1.5">
-            <form action={signOut}>
+            <Link
+          href="/privacy"
+          className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-50"
+        >
+          Terms &amp; privacy
+        </Link>
+
+        <form action={signOut}>
               <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50">
                 <LogoutIcon className="h-[18px] w-[18px]" />
                 Sign out

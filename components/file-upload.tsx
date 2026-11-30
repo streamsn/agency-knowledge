@@ -3,7 +3,11 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { processDocument, deleteDocument } from '@/app/actions/documents'
+import {
+  processDocument,
+  deleteDocument,
+  retryDocument,
+} from '@/app/actions/documents'
 import {
   UploadCloudIcon,
   TrashIcon,
@@ -17,6 +21,8 @@ export type UploadedDoc = {
   id: string
   name: string
   status: 'processing' | 'ready' | 'failed'
+  error_message?: string | null
+  created_at?: string
   size?: number | null
 }
 
@@ -35,6 +41,9 @@ export function FileUpload({
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [status, setStatus] = useState<string | null>(null)
+  // Reprocess used to swallow its own failures, so a broken retry looked
+  // identical to one that had not been clicked.
+  const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   async function handleFiles(files: FileList | null) {
@@ -72,7 +81,14 @@ export function FileUpload({
 
       if (uploadError) {
         setError(uploadError.message)
-        await supabase.from('documents').update({ status: 'failed' }).eq('id', row.id)
+        await supabase
+          .from('documents')
+          .update({
+            status: 'failed',
+            error_message:
+              'The file never finished uploading. Check your connection and try again.',
+          })
+          .eq('id', row.id)
         break
       }
 
@@ -223,6 +239,19 @@ export function FileUpload({
         )}
       </div>
 
+      {notice && (
+        <div
+          className={
+            'border-t px-6 py-3 text-sm ' +
+            (notice.startsWith('Could not')
+              ? 'border-red-200 bg-red-50 text-red-800'
+              : 'border-neutral-100 bg-neutral-50 text-neutral-700')
+          }
+        >
+          {notice}
+        </div>
+      )}
+
       {/* File list */}
       {documents.length > 0 && (
         <ul className="divide-y divide-neutral-100 border-t border-neutral-100">
@@ -237,8 +266,50 @@ export function FileUpload({
                   {doc.name}
                 </p>
                 <p className="pw-plain text-xs text-neutral-500">
-                  <StatusText status={doc.status} />
+                  <StatusText status={doc.status} stalled={isStalled(doc)} />
                 </p>
+                {(doc.status === 'failed' || isStalled(doc)) && (
+                  <div className="mt-1.5">
+                    {doc.error_message && (
+                      <p className="text-xs leading-relaxed text-red-700">
+                        {doc.error_message}
+                      </p>
+                    )}
+                    <form
+                      action={async () => {
+                        setNotice(null)
+                        const r = await retryDocument(doc.id)
+                        setNotice(
+                          r.ok
+                            ? `Reprocessed ${doc.name}.`
+                            : `Could not reprocess ${doc.name}: ${r.error}`
+                        )
+                      }}
+                    >
+                      <button className="mt-1 text-xs text-neutral-900 underline underline-offset-4">
+                        Try again
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                {doc.status === 'ready' && (
+                  <form
+                    action={async () => {
+                      setNotice(`Reprocessing ${doc.name}…`)
+                      const r = await retryDocument(doc.id)
+                      setNotice(
+                        r.ok
+                          ? `Reprocessed ${doc.name}.`
+                          : `Could not reprocess ${doc.name}: ${r.error}`
+                      )
+                    }}
+                  >
+                    <button className="mt-1 text-xs text-neutral-400 underline underline-offset-4 transition-colors hover:text-neutral-900">
+                      Reprocess
+                    </button>
+                  </form>
+                )}
               </div>
 
               <span className="shrink-0">
@@ -248,8 +319,13 @@ export function FileUpload({
                   </span>
                 )}
                 {doc.status === 'processing' && (
-                  <span className="pw-plain text-xs text-amber-600">
-                    Reading
+                  <span
+                    className={
+                      'pw-plain text-xs ' +
+                      (isStalled(doc) ? 'text-red-600' : 'text-amber-600')
+                    }
+                  >
+                    {isStalled(doc) ? 'Stalled' : 'Reading'}
                   </span>
                 )}
                 {doc.status === 'failed' && (
@@ -278,9 +354,30 @@ export function FileUpload({
   )
 }
 
-function StatusText({ status }: { status: UploadedDoc['status'] }) {
+/**
+ * Processing takes seconds. Anything still "processing" after five minutes
+ * never finished — the request died somewhere — so say so rather than
+ * leaving a spinner running forever.
+ */
+function isStalled(doc: UploadedDoc) {
+  if (doc.status !== 'processing') return false
+  if (!doc.created_at) return false
+  const started = new Date(doc.created_at).getTime()
+  if (Number.isNaN(started)) return false
+  return Date.now() - started > 5 * 60 * 1000
+}
+
+function StatusText({
+  status,
+  stalled,
+}: {
+  status: UploadedDoc['status']
+  stalled: boolean
+}) {
   if (status === 'ready') return <>Ready &bull; staff can ask about it</>
-  if (status === 'processing') return <>Processing</>
+  if (status === 'processing') {
+    return stalled ? <>Stopped partway through</> : <>Processing</>
+  }
   return <>Could not be read</>
 }
 

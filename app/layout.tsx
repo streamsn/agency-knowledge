@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
+import { Lato } from 'next/font/google'
 import './globals.css'
 import './policywright.css'
 
@@ -15,26 +16,38 @@ const matcha = localFont({
 })
 
 /**
- * LT Rogile — body text.
- * Personal-use license (app/fonts/LTRogile-LICENSE.txt).
- * Commercial use needs a license from luminotypefonts.com.
+ * Lato — body text. SIL Open Font License, free for commercial use.
  */
-const rogile = localFont({
-  src: './fonts/LTRogile-Regular.ttf',
-  variable: '--font-rogile',
+const lato = Lato({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-lato',
   display: 'swap',
 })
 
+const SITE =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ||
+  'http://localhost:3000'
+
 export const metadata: Metadata = {
-  title: 'Policywright — Policy answers with the source attached',
+  metadataBase: new URL(SITE),
+  title: {
+    default: 'Policywright — Policy answers with the source attached',
+    template: '%s — Policywright',
+  },
   description:
     'Your staff ask questions about your agency’s own policies and procedures and get answers that show the exact document and page. It never searches the internet, and it says so when the answer is not there.',
+  applicationName: 'Policywright',
+  alternates: { canonical: '/' },
   openGraph: {
     title: 'Policywright — Policy answers with the source attached',
     description:
       'Private policy answers for independent insurance agencies, with the source shown on every answer.',
+    url: SITE,
+    siteName: 'Policywright',
     type: 'website',
   },
+  robots: { index: true, follow: true },
 }
 
 export default function RootLayout({
@@ -43,7 +56,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${matcha.variable} ${rogile.variable} pw-body antialiased`}
+        className={`${matcha.variable} ${lato.variable} pw-body antialiased`}
       >
         {children}
       </body>

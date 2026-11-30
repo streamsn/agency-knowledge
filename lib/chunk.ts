@@ -67,14 +67,49 @@ export function chunkPages(pages: ExtractedPage[]): Chunk[] {
   )
 }
 
-/** The most specific heading a chunk contains: the last one in its own text. */
+/**
+ * The heading that best describes a chunk.
+ *
+ * A major heading wins over a minor one even if the minor one comes later.
+ * Endorsements contain numbered sub-items — "4. Deductible", "2. Non-Owned
+ * Auto Liability" — and labelling the chunk with the last of those produced
+ * citations like "page 6, 4. Deductible" for an answer about who may drive a
+ * car. The reader needs the endorsement's title, not its smallest sub-clause.
+ *
+ * Among major headings the last one still wins, because a chunk that crosses
+ * a boundary mostly belongs to the section it ends in.
+ */
 function lastHeadingIn(content: string): string | null {
-  const lines = content.split('\n')
+  const lines = content.split('\n').map((l) => l.trim())
+  let minor: string | null = null
+
   for (let i = lines.length - 1; i >= 0; i--) {
-    const found = detectHeading(lines[i].trim())
-    if (found) return found
+    const line = lines[i]
+    const found = detectHeading(line)
+    if (!found) continue
+    if (isMajorHeading(line)) return withTitle(found, lines, i)
+    if (!minor) minor = found
   }
-  return null
+
+  return minor
+}
+
+/**
+ * Insurance forms put the endorsement number on one line and what it actually
+ * does on the next: "ENDORSEMENT CM-AU-104 (04 24)" then "HIRED AUTO AND
+ * NON-OWNED AUTO LIABILITY". The number alone tells a reader nothing, so the
+ * two are joined into one citation.
+ */
+function withTitle(heading: string, lines: string[], index: number): string {
+  if (!/^ENDORSEMENT\b/i.test(heading)) return heading
+
+  const title = lines[index + 1]
+  if (!title) return heading
+  if (title.length < 4 || title.length > 90) return heading
+  if (!/^[A-Z][A-Z0-9 ,.—–&'()/’-]{5,}$/.test(title)) return heading
+  if (/^ENDORSEMENT\b/i.test(title)) return heading
+
+  return `${heading} — ${title}`
 }
 
 /**

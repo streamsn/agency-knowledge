@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getAgencyProfile } from '@/lib/profile'
 import { embed, openai, toVector, ANSWER_MODEL } from '@/lib/openai'
+import { expandQuery, fuse, type RankedChunk } from '@/lib/expand'
 
 export type Source = {
   document: string
@@ -88,25 +89,29 @@ export async function ask(question: string): Promise<AskResult> {
   }
 
   try {
-    const [questionVector] = await embed([trimmed])
+    // Search the question as asked AND as a policy would word it. Staff ask
+    // "what if the sewer backs up"; the document says "Water Back-Up and Sump
+    // Overflow", and the plain phrasing alone never found it.
+    const queries = await expandQuery(trimmed)
+    const vectors = await embed(queries)
 
-    const { data: matches, error: matchError } = await supabase.rpc(
-      'match_chunks',
-      {
-        query_embedding: toVector(questionVector),
-        query_text: trimmed,
-        match_count: 14,
-      }
+    const lists = await Promise.all(
+      queries.map(async (q, i) => {
+        const { data, error } = await supabase.rpc('match_chunks', {
+          query_embedding: toVector(vectors[i]),
+          query_text: q,
+          match_count: 14,
+        })
+        // One failed phrasing must not sink the whole search.
+        if (error) {
+          if (i === 0) throw new Error(error.message)
+          return [] as RankedChunk[]
+        }
+        return (data ?? []) as RankedChunk[]
+      })
     )
-    if (matchError) throw new Error(matchError.message)
 
-    type Match = {
-      content: string
-      page: number | null
-      section: string | null
-      document_name: string
-    }
-    const hits = (matches ?? []) as Match[]
+    const hits = fuse(lists, 14)
 
     if (hits.length === 0) {
       await log(supabase, agencyId, profile.userName, trimmed, false, NOT_FOUND, [])

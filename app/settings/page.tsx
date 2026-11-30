@@ -19,7 +19,7 @@ export default async function SettingsPage() {
 
   const { data: documents } = await supabase
     .from('documents')
-    .select('id, name, status, created_at')
+    .select('id, name, status, created_at, error_message')
     .order('created_at', { ascending: false })
 
   const { data: auth } = await supabase.auth.getUser()

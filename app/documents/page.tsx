@@ -28,7 +28,7 @@ export default async function DocumentsPage({
 
   const { data: documents } = await supabase
     .from('documents')
-    .select('id, name, status, created_at')
+    .select('id, name, status, created_at, error_message')
     .order('created_at', { ascending: false })
 
   const all = (documents ?? []) as UploadedDoc[]

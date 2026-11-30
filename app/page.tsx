@@ -5,6 +5,7 @@ import { LeadForm } from '@/components/lead-form'
 import { PillNav } from '@/components/pill-nav'
 import { Bento } from '@/components/bento'
 import * as PricingCard from '@/components/pricing-card'
+import { FaqSchema } from '@/components/faq-schema'
 
 export const instant = false
 
@@ -230,6 +231,7 @@ export default async function LandingPage() {
 
       {/* FAQ */}
       <Section id="faq" wide>
+        <FaqSchema />
         <Eyebrow>Questions</Eyebrow>
         <H2>What agency owners ask first</H2>
 
@@ -334,8 +336,16 @@ export default async function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col gap-2 border-t border-neutral-200 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-10 flex flex-col gap-3 border-t border-neutral-200 pt-6 text-xs text-neutral-400 sm:flex-row sm:items-center sm:justify-between">
             <span>Built for independent agencies.</span>
+            <div className="flex gap-5">
+              <Link href="/terms" className="hover:text-neutral-700">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-neutral-700">
+                Privacy
+              </Link>
+            </div>
           </div>
         </div>
       </footer>
